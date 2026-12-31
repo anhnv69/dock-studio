@@ -94,14 +94,22 @@ extension Pen {
         put("tower", Art.turtleFrame, w * (small ? 0.5 : 0.582), top, small ? 0.9 : 1.12, Art.turtleTower)
     }
     /// Hồ Gươm đêm mưa: cảnh như Hà Nội, cây và bờ tối lại, người đi che ô, đèn sáng.
-    func hanoimua() {
+    func hanoimua() { hanoiDem(rain: true) }
+    func hanoitoi() { hanoiDem(rain: false) }
+    func hanoiDem(rain: Bool) {
+        if !rain {
+            // Trăng và sao lấp lánh
+            for i in 0..<Int(w / (26 * k)) { let x = (Double(i) + hash(i, 2)) * 26 * k, y = top - (34 + 27 * hash(i, 3)) * k, tw = 0.45 + 0.55 * abs(sin(t * (0.5 + hash(i, 4)) + Double(i))); g.fill(oval(x, y, (0.5 + 0.6 * hash(i, 5)) * k, (0.5 + 0.6 * hash(i, 5)) * k), with: c(0xFFFFFF, 0.9 * tw * edge(x))) }
+            let mx = w * (small ? 0.78 : 0.5), my = top - 49 * k
+            glow(mx, my, 30 * k, 0xDCE8FF, 0.4); g.fill(oval(mx, my, 6.5 * k, 6.5 * k), with: c(0xF6F2DC)); g.fill(oval(mx + 2 * k, my - 1.6 * k, 1.4 * k, 1.4 * k), with: c(0xD8D2B8, 0.6)); g.fill(oval(mx - 2.2 * k, my + 1.8 * k, 1.8 * k, 1.8 * k), with: c(0xD8D2B8, 0.5))
+        }
         let far: [UInt32] = [0x2A3A52, 0x33485E, 0x3E566A], near: [UInt32] = [0x16283A, 0x1F3646, 0x2C4A54], n = small ? 1 : max(4, Int(w / (200 * k)))
         strip(n) { i, x, z in put("groveM\(i % 2)", Art.grove, hold(x, 124 * z), top, z * 1.02, flip: i % 2 == 1, alpha: 0.8) { Art.trees($0, 3 + i % 2, far, 34) } }; haze(6, 4, 22, 0x9FB8E0, 0.3)
         // Trụ sở MSB đứng sau hàng cây, đèn hắt sáng trong mưa.
         strip(small ? 1 : max(5, Int(w / (185 * k)))) { i, x, z in put("groveMN\(i % 3)", Art.grove, hold(x + 40 * k, 100 * z), top, z * 0.8, flip: i % 2 == 0, alpha: 0.96) { Art.trees($0, 9 + i % 3, i % 3 == 1 ? [0x16283A, 0x2A3E40, 0x6E3A32] : near, 21) } }
-        msbHQ(0xFF5A4A, 0.42)
+        msbHQ(rain ? 0xFF5A4A : 0xFFC24B, 0.42)
         inside { l in
-            for i in 0..<Int(w / (34 * k)) { let u = frac(t * 0.7 + hash(i, 4)), m = Int(t * 0.7 + hash(i, 4)), x = hash(i, m) * w, y = top + (0.1 + 0.85 * hash(i, m + 50)) * h; l.stroke(oval(x, y, 9 * k * u, 3 * k * u), with: c(0xDCEBFF, 0.6 * (1 - u)), lineWidth: 1) }
+            if rain { for i in 0..<Int(w / (34 * k)) { let u = frac(t * 0.7 + hash(i, 4)), m = Int(t * 0.7 + hash(i, 4)), x = hash(i, m) * w, y = top + (0.1 + 0.85 * hash(i, m + 50)) * h; l.stroke(oval(x, y, 9 * k * u, 3 * k * u), with: c(0xDCEBFF, 0.6 * (1 - u)), lineWidth: 1) } }
             if !small { for (x, z) in [(0.09, 1.0), (0.91, 0.9)] { mirror(l, "khue", Art.khue, w * x, z, 0.2) { Art.khueVan($0) } }; mirror(l, "huc", Art.huc, w * 0.254, 1, 0.42, Art.theHuc); mirror(l, "chua", Art.chuaFrame, w * 0.418, 1.15, 0.4, Art.motCot) }
             mirror(l, "tower", Art.turtleFrame, w * (small ? 0.5 : 0.582), small ? 0.9 : 1.12, 0.5, Art.turtleTower); ripples(l, 80, 0xBCD4F5, 0.2); ripples(l, 30, 0x05090F, 0.35) }
         quay(0, small ? 0.2 : 0.175, 0x6E6C74, 0x35343C); quay(small ? 0.84 : 0.66, 1, 0x6E6C74, 0x35343C); rim(0x8FB6E8, 0.3)
@@ -111,12 +119,13 @@ extension Pen {
             let fx = w * 0.91, fy = top - 45 * k; g.stroke(Path { $0.move(to: pt(fx, fy)); $0.addLine(to: pt(fx, fy - 17 * k)) }, with: c(0xD8DEE8), lineWidth: 0.8 * k); wave(fx, fy - 17 * k, 15, 9.6)
             for (n, x) in [0.69, 0.80, 0.86].enumerated() { put("lamp", Art.lampFrame, x * w, top - 1.6 * k, 0.7, flip: n == 1, Art.lamp); glow(x * w, top - 26 * k, 16 * k, 0xFFE2A0, 0.35) }
             let v = pace(0.67, 0.97, 95, 0.3), f = gait(0.2, 1); put("fb\(f.0)", Art.flowerFrame, v.x, top - 1.4 * k, 0.86, flip: v.flip, alpha: v.a) { Art.flowerBike($0, 1.4 * f.1) }
-            for (n, q) in [(150.0, 0.2), (190, 1.3), (130, 0.75)].enumerated() { let s = pace(0.68, 0.98, q.0, q.1), f = gait(Double(n) * 0.3, 0.9); put("um\(n)-\(f.0)", Art.umbrellaFrame, s.x, top - 1.4 * k, 0.86, flip: s.flip, alpha: s.a) { Art.umbrella($0, [0xE5484D, 0x3FA7D6, 0xF2C94C][n], [0xF7F3EE, 0x7E5BB8, 0x2F8F83][n], 1.5 * f.1) } }
+            if rain { for (n, q) in [(150.0, 0.2), (190, 1.3), (130, 0.75)].enumerated() { let s = pace(0.68, 0.98, q.0, q.1), f = gait(Double(n) * 0.3, 0.9); put("um\(n)-\(f.0)", Art.umbrellaFrame, s.x, top - 1.4 * k, 0.86, flip: s.flip, alpha: s.a) { Art.umbrella($0, [0xE5484D, 0x3FA7D6, 0xF2C94C][n], [0xF7F3EE, 0x7E5BB8, 0x2F8F83][n], 1.5 * f.1) } } }
+            else { for n in 0..<3 { let s = pace(0.68, 0.98, 110 + 24 * Double(n), 0.5 + 0.43 * Double(n)), f = gait(Double(n) * 0.3, 1); put("folk\(n % 4)-\(f.0)", Art.folkFrame, s.x, top - 1.4 * k, 0.84, flip: s.flip, alpha: s.a) { Art.folk($0, n % 4, 1.4 * f.1) } } }
             let y = pace(0.67, 0.98, 60, 1.2); put("cyclo", Art.cycloFrame, y.x + (y.flip ? 20 : -20) * k, top - 1.2 * k, 0.8, flip: y.flip, alpha: y.a, Art.cyclo)
         }
         glow(w * (small ? 0.5 : 0.582), top - 16 * k, 30 * k, 0xFFD27A, 0.32)
         put("tower", Art.turtleFrame, w * (small ? 0.5 : 0.582), top, small ? 0.9 : 1.12, Art.turtleTower)
-        rainfall()
+        if rain { rainfall() }
     }
     /// Cờ đỏ sao vàng bay.
     func wave(_ x: Double, _ y: Double, _ W: Double, _ H: Double) {

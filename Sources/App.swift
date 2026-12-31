@@ -107,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         every(2) { if self.uses(.system) { SystemStats.shared.tick() } }
         every(2) { if self.uses(.music), !self.fakeMouse || ProcessInfo.processInfo.environment["BEN_MEDIA"] == "nghe" { let a = CACurrentMediaTime(); Music.shared.listen(); if ProcessInfo.processInfo.environment["BEN_LOG"] != nil { print("NGHE", String(format: "%.2f ms", (CACurrentMediaTime() - a) * 1000), Music.shared.title, Music.shared.playing, Music.shared.source?.name ?? ""); fflush(stdout) } } }
         every(0.8) { if self.uses(.clipboard) { Clipboard.shared.tick() } }
-        every(60) { Updater.shared.tick() }; DispatchQueue.main.asyncAfter(deadline: .now() + 20) { Updater.shared.tick() }
+        every(60) { Updater.shared.tick() }; every(30) { [weak self] in let d = Store.isDusk(); if d != Store.shared.dusk { Store.shared.dusk = d; self?.purgeSoon() } }; DispatchQueue.main.asyncAfter(deadline: .now() + 20) { Updater.shared.tick() }
         every(30) { [weak self] in self?.refreshWidgets(); Trash.shared.tick(); Agenda.shared.reload(); self?.docks.forEach { $0.minuteTick() } }
         Pulse.at("tiện ích, thùng rác, nhạc"); refreshWidgets(); Trash.shared.tick(); _ = Music.shared; Apps.shared.onRing = { [weak self] p in self?.docks.forEach { $0.ring(p) } }; Apps.shared.onFront = { [weak self] p in self?.docks.forEach { $0.calm(p) } }
         Apps.shared.setBadges(store.config.badges)
@@ -319,6 +319,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         check("tiến trình phụ quy về đúng trình duyệt", Player.owner("com.google.Chrome.helper", running: ["com.google.Chrome", "com.google.Chrome.helper", "com.google"]) == "com.google.Chrome" && Player.owner("com.anthropic.claudefordesktop.helper", running: ["com.anthropic.claudefordesktop", "com.anthropic.claudefordesktop.helper"]) == nil && Player.owner("com.apple.WebKit.GPU", running: []) == nil)
         let grouped = ThemeGroup.allCases.flatMap(\.ids)
         check("mỗi giao diện nằm đúng một nhóm", grouped.count == ThemeID.allCases.count && Set(grouped) == Set(ThemeID.allCases))
+        check("Hà Nội nắng chuyển tối theo mùa", Store.isDusk(hour: 18.2, month: 12) && !Store.isDusk(hour: 18.2, month: 6) && Store.isDusk(hour: 19.1, month: 6) && Store.isDusk(hour: 5.5, month: 1) && !Store.isDusk(hour: 6.1, month: 1) && !Store.isDusk(hour: 12, month: 7))
         let run = { (luck: Int) in (0..<300).map { n in stride(from: 0.0, to: Breath.turn, by: 0.5).compactMap { Breath.at((Double(n) + $0 / Breath.turn) * Breath.turn, luck: luck)?.kind }.first } }, b1 = run(11), b2 = run(12)
         check("cầu Rồng phun lửa, phun nước ngẫu nhiên", b1.filter { $0 == .fire }.count > 80 && b1.filter { $0 == .water }.count > 80 && b1.contains { $0 == nil } && b1 != b2 && zip(b1, b1.dropFirst()).contains { $0 == .fire && $1 == .fire } && zip(b1, b1.dropFirst()).contains { $0 == .fire && $1 == .water })
         check("lượt phun nào cũng tắt hẳn trước lượt sau", (0..<300).allSatisfy { Breath.at((Double($0) + 0.9999) * Breath.turn, luck: 11) == nil })

@@ -163,7 +163,11 @@ struct Config: Codable {
         get { config.workspaces[wsIndex] }
         set { config.workspaces[wsIndex] = newValue }
     }
-    var theme: Theme { Theme.all[config.theme]! }
+    /// Đang chọn Hà Nội nắng thì tối tự hiện Hà Nội tối. `dusk` do AppDelegate cập nhật mỗi phút.
+    var dusk = Store.isDusk()
+    var theme: Theme { Theme.all[config.theme == .hanoinang && dusk ? .hanoitoi : config.theme]! }
+    /// Trời tối ở Hà Nội: từ 19 giờ mùa hè (tháng 4 đến tháng 9), 18 giờ mùa đông, cho tới 6 giờ sáng.
+    static func isDusk(hour: Double = River.hour, month: Int = Calendar.current.component(.month, from: Date())) -> Bool { hour >= ((4...9).contains(month) ? 19 : 18) || hour < 6 }
 
     func nextWorkspace(_ step: Int = 1) {
         let n = config.workspaces.count
