@@ -90,7 +90,7 @@ final class DockController: NSObject {
         panel.title = "Dock Studio"
         NotificationCenter.default.addObserver(self, selector: #selector(seen), name: NSWindow.didChangeOcclusionStateNotification, object: panel)
         let v = DockContainer(controller: self); panel.contentView = v
-        place(); rebuild()
+        rebuild(); place()      // tính bề dài trước: setFrame vẽ ngay trên macOS 15, lúc đó dock chưa được rộng 0
         panel.orderFrontRegardless()
         link = Beat(v, screen) { [weak self] in self?.step($0) }
         checkCover(); sync()

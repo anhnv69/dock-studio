@@ -25,8 +25,12 @@ struct Scene: Seen {
                 default:
                     // Hoạ tiết đứng yên theo màn hình, chỉ khuôn dock nở ra nên không phải vẽ lại khi phóng to.
                     let tw = w > Self.small || x0 != 0 ? 3400.0 : Self.small
-                    Backdrop.image(theme.id, k, h + up, wide: tw == 3400)
-                        .frame(width: tw, height: h + up).scaleEffect(x: max(1, w / tw), anchor: .leading).offset(x: -x0.rounded(.down).clamped(0, max(0, tw - w))).frame(width: w, alignment: .topLeading).clipShape(shape)
+                    let img = Backdrop.image(theme.id, k, h + up, wide: tw == 3400), dx = x0.rounded(.down).clamped(0, max(0, tw - w))
+                    // Cắt khuôn ngay trong Canvas. Dùng offset(-x0) rồi clipShape thì trên macOS 15 khuôn đứng yên khi mép trái dock dịch đi, nền hở bên trái và lòi bên phải.
+                    Canvas { g, _ in g.scoped { l in
+                        l.clip(to: shape.path(in: CGRect(x: 0, y: 0, width: w, height: h + up)))
+                        l.draw(img, in: CGRect(x: -dx, y: 0, width: max(tw, w), height: h + up))
+                    } }
                 }
             }
             .frame(width: w, height: h + up).offset(y: Self.head * k - up)
@@ -279,7 +283,7 @@ struct Pen {
         g.fill(poly([(x + L * 0.78, y - z), (x + L * 0.92, y), (x + L * 0.78, y + z)]), with: c(0xEAD2A8)); g.fill(poly([(x + L * 0.87, y - z * 0.36), (x + L * 0.93, y), (x + L * 0.87, y + z * 0.36)]), with: c(0x2A2927))
     }
     func dan() {
-        rim(0xFFFFFF, 0.8); let y = top + 2.2 * k, step = 6 * k, n = Int((w - 60 * k) / step)
+        rim(0xFFFFFF, 0.8); let y = top + 2.2 * k, step = 6 * k, n = max(0, Int((w - 60 * k) / step))
         g.fill(Path(roundedRect: CGRect(x: 26 * k, y: y - 1 * k, width: w - 52 * k, height: 5 * k), cornerRadius: 2 * k), with: c(0x1A1916))
         for i in 0..<n { let u = Double(i) / Double(n), x = 30 * k + Double(i) * step
             let lv = playing ? 0.5 + 0.5 * sin(t * 5.3 + u * 21) * sin(t * 2.1 - u * 9) * cos(t * 3.7 + u * 5) : 0, on = playing && lv > 0.42 + 0.2 * hash(i)
