@@ -3,7 +3,7 @@ import SwiftUI
 enum ThemeID: String, Codable, CaseIterable, Identifiable {
     case kinh, kinhtrong, suong, muc, quang, phienda, khay, gachbong, sonmai, suongmai, daytoc, thanchi, dan
     case ben, sapa, beca, tau, caphe, caurong, phoco, donglua, giangsinh, saigonmua, tet
-    case hanoi, saigon, dienbien, hue, dalat, cyberpunk, deche, thaonguyen, khunglong, khonggian
+    case hanoi, hanoinang, hanoimua, saigon, dienbien, hue, dalat, cyberpunk, deche, thaonguyen, khunglong, khonggian
     case laclong, trongdong, giong, aulac, haibatrung, bachdang, thanglong, champa, quangtrung, trieunguyen
     var id: String { rawValue }
 }
@@ -14,7 +14,7 @@ enum ThemeGroup: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var ids: [ThemeID] {
         switch self {
-        case .diadiem: [.hanoi, .sapa, .dienbien, .hue, .caurong, .dalat, .saigon, .saigonmua]      // từ Bắc vào Nam
+        case .diadiem: [.hanoi, .hanoinang, .hanoimua, .sapa, .dienbien, .hue, .caurong, .dalat, .saigon, .saigonmua]      // từ Bắc vào Nam
         case .lichsu: [.laclong, .trongdong, .giong, .aulac, .haibatrung, .bachdang, .thanglong, .champa, .quangtrung, .trieunguyen]      // theo dòng thời gian
         case .thiennhien: [.ben, .beca, .suongmai, .thaonguyen]
         case .doithuong: [.caphe, .tau]
@@ -77,7 +77,7 @@ struct Theme {
             let light = [.calendar, .clock, .system, .voice, .pet].contains(k)
             return TileLook(fill: Color(hex: c[k]!), ink: light ? Color(hex: 0x231A14) : Color(hex: 0xFFF6E6), sub: light ? Color(hex: 0x231A14, 0.72) : Color(hex: 0xFFF6E6, 0.84), line: .black.opacity(0.25))
         case .caphe where k == .clock: return TileLook(fill: Color(hex: 0x26352D), ink: Color(hex: 0xF3F1E4), sub: Color(hex: 0xC3CFC2), line: Color(hex: 0xA87B4B))
-        case .caurong, .saigonmua, .cyberpunk:
+        case .caurong, .saigonmua, .hanoimua, .cyberpunk:
             let c: [WidgetKind: UInt32] = [.music: 0xFF5FA2, .calendar: 0xFFC24B, .clock: 0x4FE3F0, .weather: 0x9D8CFF, .system: 0x6BF0A8, .focus: 0xFF7A59, .clipboard: 0x4FE3F0, .voice: 0xFF5F5F, .capture: 0x6BF0A8, .pet: 0xFFC24B, .quota: 0x9D8CFF]
             var t = tile; t.line = Color(hex: c[k]!); return t
         default: return tile
@@ -140,6 +140,10 @@ struct Theme {
               tile: t(0xC2231E, 1, 0xFFE9A8, 0xFFCF86, 0xF2C14E, 0.8), radius: 18, tileRadius: 10, scheme: .light, panel: h(0xFBEADF, 0.97), onAccent: .white, live: true),
         Theme(id: .hanoi, name: "Hà Nội", note: "Hồ Gươm, Tháp Rùa, cầu Thê Húc", scene: true, ink: h(0xF7FBEF), accent: h(0xFFD27A), separator: .white.opacity(0.32),
               tile: t(0x143A2E, 0.72, 0xF7FBEF, 0xC6DCC8, 0xFFFFFF, 0.14), radius: 18, tileRadius: 11, panel: h(0x1E4A3A, 0.96), live: true),
+        Theme(id: .hanoinang, name: "Hà Nội nắng", note: "Hồ Gươm ngày nắng, mặt nước lấp lánh", scene: true, ink: h(0xFFFFFF), accent: h(0xFFE27A), separator: .white.opacity(0.35),
+              tile: t(0x0F4C6E, 0.7, 0xFFFFFF, 0xCDE6F2, 0xFFFFFF, 0.18), radius: 18, tileRadius: 11, panel: h(0x1A5C80, 0.96), live: true),
+        Theme(id: .hanoimua, name: "Hà Nội mưa", note: "Mưa đêm Hồ Gươm, Tháp Rùa sáng đèn", scene: true, ink: h(0xEAF3FF), accent: h(0xFFC24B), separator: .white.opacity(0.22),
+              tile: t(0x080B14, 0.76, 0xF0F6FF, 0xA9B7CC), radius: 16, tileRadius: 9, panel: h(0x10141F, 0.95), live: true),
         Theme(id: .saigon, name: "Sài Gòn", note: "Landmark 81, Bến Thành, metro hoàng hôn", scene: true, ink: h(0xFFF4E6), accent: h(0xFFC46A), separator: .white.opacity(0.3),
               tile: t(0x2A1C44, 0.74, 0xFFF6EA, 0xDCC6D4, 0xFFD9B0, 0.2), radius: 16, tileRadius: 10, panel: h(0x3A2654, 0.96), live: true),
         Theme(id: .dienbien, name: "Điện Biên Phủ", note: "Tượng đài, hoa ban, đoàn xe đạp thồ", scene: true, ink: h(0xFFFBE8), accent: h(0xFFE25A), separator: .white.opacity(0.4),

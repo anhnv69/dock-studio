@@ -157,6 +157,15 @@ struct Backdrop: Seen {
                 g.fill(all, with: v([0x1E2536, 0x0D111C], s)); let cs: [UInt32] = [0xFF5FA2, 0x4FE3F0, 0xFFC24B, 0x9D8CFF, 0xFF7A59, 0x6BF0A8]
                 g.drawLayer { g in g.addFilter(.blur(radius: 4 * k)); for i in 0..<90 { let x = r.next() * s.width, b = (5 + r.next() * 22) * k, c = Color(hex: cs[i % 6]); g.fill(box(x, 0, b, H), with: .linearGradient(Gradient(colors: [c.opacity(0.5), c.opacity(0.12), .clear]), startPoint: .zero, endPoint: CGPoint(x: 0, y: H * (0.6 + r.next() * 0.4)))) } }
                 for _ in 0..<700 { g.fill(box(r.next() * s.width, r.next() * H, 4 + r.next() * 18, 1), with: .color(.black.opacity(0.28))) }
+            case .hanoinang:
+                // Mặt hồ ngày nắng: xanh trong, nắng lấp lánh.
+                g.fill(all, with: v([0x6FC3DE, 0x3B94BE, 0x1C6490], s))
+                for _ in 0..<500 { g.fill(box(r.next() * s.width, r.next() * H, 4 + r.next() * 16, 1), with: .color(.white.opacity(0.1 + 0.22 * r.next()))) }
+            case .hanoimua:
+                // Mặt hồ đêm: ánh đèn vàng và cầu đỏ loang trên nước.
+                g.fill(all, with: v([0x1B2A38, 0x0C141E], s)); let cs: [UInt32] = [0xFFD27A, 0xE5484D, 0xFFB45A, 0x8FB6E8, 0xF2C94C, 0xFF7A59]
+                g.drawLayer { g in g.addFilter(.blur(radius: 4 * k)); for i in 0..<70 { let x = r.next() * s.width, b = (5 + r.next() * 20) * k, c = Color(hex: cs[i % 6]); g.fill(box(x, 0, b, H), with: .linearGradient(Gradient(colors: [c.opacity(0.4), c.opacity(0.1), .clear]), startPoint: .zero, endPoint: CGPoint(x: 0, y: H * (0.55 + r.next() * 0.4)))) } }
+                for _ in 0..<700 { g.fill(box(r.next() * s.width, r.next() * H, 4 + r.next() * 18, 1), with: .color(.black.opacity(0.28))) }
             case .tet:
                 g.fill(all, with: v([0xFCEFE6, 0xF5D9CB], s)); let q = 15 * k
                 var y = 0.0, row = 0; while y < H + q { var x = row % 2 == 0 ? 0 : q; while x < s.width + q { for j in 1...3 { let z = q * Double(j) / 3; g.stroke(Path { p in p.addArc(center: CGPoint(x: x, y: y + q * 0.6), radius: z, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false) }, with: .color(Color(hex: 0xD9A05A, 0.3)), lineWidth: 0.8) }; x += q * 2 }; y += q * 0.62; row += 1 }
@@ -239,7 +248,7 @@ struct Pen {
         case .suongmai: suongmai(); case .daytoc: daytoc(); case .thanchi: thanchi(); case .dan: dan()
         case .sapa: sapa(); case .beca: beca(); case .tau: tau(); case .caphe: caphe(); case .caurong: caurong()
         case .phoco: phoco(); case .donglua: donglua(); case .giangsinh: giangsinh(); case .saigonmua: mua(); case .tet: tet()
-        case .hanoi: hanoi(); case .saigon: saigon(); case .dienbien: dienbien(); case .hue: hue(); case .dalat: dalat()
+        case .hanoi: hanoi(); case .hanoimua: hanoimua(); case .hanoinang: hanoinang(); case .saigon: saigon(); case .dienbien: dienbien(); case .hue: hue(); case .dalat: dalat()
         case .cyberpunk: cyberpunk(); case .deche: deche(); case .thaonguyen: thaonguyen(); case .khunglong: khunglong(); case .khonggian: khonggian()
         case .laclong: laclong(); case .trongdong: trongdong(); case .giong: giong(); case .aulac: aulac(); case .haibatrung: haibatrung()
         case .bachdang: bachdang(); case .thanglong: thanglong(); case .champa: champa(); case .quangtrung: quangtrung(); case .trieunguyen: trieunguyen()

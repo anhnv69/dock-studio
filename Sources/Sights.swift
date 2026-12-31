@@ -123,6 +123,10 @@ extension Pen {
                 var sp = Path(); for x in [7.5, 33.5] { for j in 0..<6 { let a = Double(j) * .pi / 6 + s.x / (5.4 * k) * d; sp.move(to: pt(x - cos(a) * 4, -5.4 - sin(a) * 4)); sp.addLine(to: pt(x + cos(a) * 4, -5.4 + sin(a) * 4)) } }; l.stroke(sp, with: c(0xDCE4EE, 0.75), lineWidth: 0.3)
                 glow(33, -20.6, 9, 0xFFF6CF, 0.9, l); glow(1.6, -11.6, 6, 0xFF3030, 0.85, l)
                 for j in 0..<5 { let v = frac(t * 3 + Double(j) / 5); l.fill(oval(2 - 9 * v, -1 - 5 * v * (1 - v) * 3, 0.7, 0.5), with: c(0xDCEBFF, 0.8 * (1 - v))) } } }
+        rainfall()
+    }
+    /// Mưa rơi chéo và hạt nước bắn trên mép dock.
+    func rainfall() {
         var near = Path(), far = Path(); for i in 0..<Int(w / (8 * k)) { let v = frac(t * (1.7 + hash(i, 1)) + hash(i)), x = (Double(i) + hash(i, 2)) * 8 * k, y = v * (top + h * 0.5), L = (8 + 8 * hash(i, 3)) * k; guard y < top || edge(x) > 0 else { continue }; let d = pt(x - L * 0.18, y + L); if i % 3 == 0 { near.move(to: pt(x, y)); near.addLine(to: d) } else { far.move(to: pt(x, y)); far.addLine(to: d) } }
         g.stroke(far, with: c(0xBCD4F5, 0.32), lineWidth: 0.7); g.stroke(near, with: c(0xDCEBFF, 0.55), style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
         for i in 0..<Int(w / (30 * k)) { let v = frac(t * 2.2 + hash(i, 7)), x = hash(i, Int(t * 2.2 + hash(i, 7))) * w; guard edge(x) > 0.4 else { continue }; for d in [-1.0, 1] { g.fill(oval(x + d * 4 * k * v, top - 6 * k * v * (1.3 - v), 0.8 * k, 0.8 * k), with: c(0xE6F1FF, 0.8 * (1 - v))) } }

@@ -5,6 +5,13 @@ import SwiftUI
 
 extension Ink {
     private static var svgs: [String: NSImage] = [:]
+    private static var photos: [String: CGImage] = [:]
+    /// Ảnh chụp trong gói app (thư mục Resources), vẽ vừa khung `r`.
+    func photo(_ path: String, _ r: CGRect) {
+        if Ink.photos[path] == nil, let u = Bundle.main.resourceURL?.appendingPathComponent(path), let m = NSImage(contentsOf: u)?.cgImage(forProposedRect: nil, context: nil, hints: nil) { Ink.photos[path] = m }
+        guard let m = Ink.photos[path] else { return }
+        c.saveGState(); c.translateBy(x: r.minX, y: r.maxY); c.scaleBy(x: 1, y: -1); c.interpolationQuality = .high; c.draw(m, in: CGRect(x: 0, y: 0, width: r.width, height: r.height)); c.restoreGState()
+    }
     /// Hình Fluent Emoji trong gói app, quay mặt sang trái. Chân chạm y = 0, tâm ở x = 0, cao `size`.
     func cast(_ n: String, _ size: Double, foot: Double = 1, hue: Double = 0, tone: UInt32? = nil, _ amount: Double = 1) {
         let im = Ink.svgs[n] ?? { let m = Bundle.main.resourceURL.flatMap { NSImage(contentsOf: $0.appendingPathComponent("cast/\(n).svg")) } ?? NSImage(); Ink.svgs[n] = m; return m }()
@@ -116,6 +123,27 @@ extension Art {
     static func bitexco(_ i: Ink) {
         let b = SVG.path("M-7 1 C-8.6 -16 -6.4 -36 1.6 -50 C5.6 -42 8.4 -20 7 1 Z"); i.v(b, [0xE4F4FA, 0x6FA3C6, 0x4A5C92]); i.clip(b) { var y = -50.0; while y < 0 { i.s("M-9 \(y + 2) Q0 \(y - 0.6) 9 \(y + 1.4)", 0x2E3F6E, 0.25, 0.7); if hash(Int(-y), 3) < 0.6 { i.f(i.r(-5 + 9 * hash(Int(-y), 4), y + 0.4, 2, 0.8), 0xFFE7A8, 0.9) }; y += 1.5 }; i.f("M2 -50 C7 -40 9 -18 8 1 L4 1 C5 -18 4.4 -38 2 -50 Z", 0xFFD9B0, 0.55); i.s("M1.6 -50 C-2.6 -36 -3.4 -16 -2.4 1", 0xFFFFFF, 0.5, 0.6) }
         i.v("M4.6 -35.4 L13.4 -36.2 C14.4 -36.2 14.4 -35 13.4 -34.8 L6 -33 Z", [0xF2F6FA, 0x7C8CB0]); i.f(oval(10, -36.2, 4.2, 0.9), 0xDCE6F0); i.f(oval(10, -36.3, 2.4, 0.5), 0x4F9A6A); i.l(1.6, -50, 1.6, -54.6, 0xE4F4FA, 0.6)
+    }
+    /// Trụ sở MSB dạng biểu tượng (Assets/msb/ho-msb.png): tháp kính vàng, dải biển đỏ chữ MSB trắng. Chân chạm y = 0.
+    static let msbFrame = CGRect(x: -23, y: -60, width: 46, height: 62)
+    static func msbTower(_ i: Ink) { i.photo("msb/ho-msb.png", CGRect(x: -21.7, y: -57, width: 43.4, height: 57)) }
+    /// Chùa Một Cột: đài sen gỗ trên một trụ đá giữa hồ vuông. Chân chạm y = 0.
+    static let chuaFrame = CGRect(x: -19, y: -38, width: 38, height: 40)
+    static func motCot(_ i: Ink) {
+        // kè hồ và lan can
+        i.v(i.r(-17, -3.2, 34, 4.2, 0.6), [0xE2D8C2, 0x9A8E78]); for j in 0..<12 { i.f(i.r(-16 + Double(j) * 2.85, -5.2, 0.7, 2.2), 0xCFC4AC) }; i.f(i.r(-16.6, -5.6, 33.2, 0.7), 0xEDE4D0)
+        // trụ đá và tám thanh chống gỗ xoè như cánh sen
+        i.v(i.r(-2.1, -15, 4.2, 12.2), [0xD9D2C4, 0x8F887A], across: true)
+        for d in [-1.0, 1] { for (x, y) in [(9.0, -16.0), (6, -16), (3.4, -16)] { i.s(Path { $0.move(to: pt(d * 1.8, -8.4)); $0.addQuadCurve(to: pt(d * x, y), control: pt(d * x * 0.75, -9.5)) }, 0x6A3A22, 0.9) } }
+        // sàn, lan can gỗ, bậc thang
+        i.v(i.r(-10.5, -17.6, 21, 1.9, 0.3), [0x8A5230, 0x5A321E]); for j in 0..<9 { i.f(i.r(-10 + Double(j) * 2.45, -20, 0.6, 2.4), 0x7A4428) }; i.f(i.r(-10.6, -20.4, 21.2, 0.6), 0x9A5A34)
+        i.f("M10.5 -16.6 L16.4 -5.4 L14.2 -5.4 L9.4 -15.8 Z", 0xCFC4AC); for j in 0..<5 { i.l(10.6 + Double(j) * 1.1, -15.4 + Double(j) * 2.1, 12.2 + Double(j) * 1.1, -15.4 + Double(j) * 2.1, 0x8F887A, 0.35) }
+        // thân chùa: cột đỏ, cửa bức bàn vàng
+        i.v(i.r(-7.4, -25.4, 14.8, 7.8), [0x9A3A26, 0x6E2618]); for j in 0..<3 { i.f(i.r(-5.6 + Double(j) * 4, -24.2, 3.2, 6.6), 0xE8B24A); i.f(i.r(-5.2 + Double(j) * 4, -23.8, 2.4, 5.8), 0x7A3A1E, 0.55) }; for x in [-7.4, -3.2, 2.4, 6.6] { i.f(i.r(x, -25.4, 0.8, 7.8), 0xB8432C) }
+        // mái ngói đao cong, bờ nóc lưỡng long chầu nguyệt
+        i.v("M-15.5 -27.6 C-12 -25.8 -8.6 -28 -6 -32.4 L6 -32.4 C8.6 -28 12 -25.8 15.5 -27.6 C15 -25.6 13.8 -24.6 12.4 -24.4 L-12.4 -24.4 C-13.8 -24.6 -15 -25.6 -15.5 -27.6 Z", [0xA8563A, 0x6A2E20])
+        for j in 0..<9 { let x = -8 + Double(j) * 2; i.l(x * 0.62, -32, x * 1.35, -24.8, 0x4A2016, 0.3, 0.6) }
+        i.f(i.r(-6.4, -33.4, 12.8, 1.2, 0.5), 0x5A2A1C); i.f(oval(0, -34.6, 1.5, 1.5), 0xF2C14E); i.s("M-5.6 -33.4 Q-3.6 -35.6 -1.8 -34.4 M5.6 -33.4 Q3.6 -35.6 1.8 -34.4", 0x7A3A22, 0.7)
     }
     static let benFrame = CGRect(x: -48, y: -38, width: 96, height: 40)
     static func benThanh(_ i: Ink) {

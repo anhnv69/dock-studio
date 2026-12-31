@@ -341,7 +341,7 @@ struct TileBack: Seen {
             .overlay { s.strokeBorder(look.line, lineWidth: theme.pixel ? 2 * k : theme.id == .caphe && kind == .clock ? 2.5 * k : 1) }
             .overlay {
                 switch theme.id {
-                case .caurong, .saigonmua, .cyberpunk: s.strokeBorder(look.line, lineWidth: 1.4).blur(radius: 3).opacity(0.9)
+                case .caurong, .saigonmua, .hanoimua, .cyberpunk: s.strokeBorder(look.line, lineWidth: 1.4).blur(radius: 3).opacity(0.9)
                 case .dan: s.fill(LinearGradient(stops: [.init(color: .white.opacity(0.13), location: 0), .init(color: .white.opacity(0.03), location: 0.45), .init(color: .clear, location: 0.46)], startPoint: .top, endPoint: .bottom))
                 case .tet: // nắp bao lì xì
                     GeometryReader { g in Path { p in p.move(to: CGPoint(x: 0, y: 1)); p.addQuadCurve(to: CGPoint(x: g.size.width, y: 1), control: CGPoint(x: g.size.width / 2, y: 17 * k)) }.stroke(look.line.opacity(0.45), lineWidth: 1) }.clipShape(s)
