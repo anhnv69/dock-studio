@@ -227,19 +227,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Store.shared.config.replaceDock = on
     }
 
+    private static var tallest: Double { (NSScreen.main ?? NSScreen.screens.first).map { Double($0.visibleFrame.height) } ?? 900 }
+    static func settingsSize(_ visible: Double) -> NSSize { NSSize(width: 760, height: min(600, max(520, visible - 40))) }
     func openSettings(_ t: Tab? = nil) {
         Popup.shared.close()
         if let t { nav.tab = t }
         if settings == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 600), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-            w.title = "Cài đặt Dock Studio"; w.contentViewController = NSHostingController(rootView: SettingsView(nav: nav)); w.setContentSize(NSSize(width: 760, height: 600))
+            w.title = "Cài đặt Dock Studio"; w.contentViewController = NSHostingController(rootView: SettingsView(nav: nav)); w.setContentSize(Self.settingsSize(Self.tallest))
             w.isReleasedWhenClosed = false; w.delegate = self; w.center(); settings = w
         }
         Arranger.shared.editing = nav.tab == .widgets; front(); settings?.makeKeyAndOrderFront(nil); settings?.orderFrontRegardless(); docks.forEach { $0.sync() }
     }
     private func openWelcome() {
         let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        w.title = "Dock Studio"; w.contentViewController = NSHostingController(rootView: WelcomeView { [weak w] in w?.close() })
+        w.title = "Dock Studio"; w.contentViewController = NSHostingController(rootView: WelcomeView(room: Self.tallest - 40) { [weak w] in w?.close() })
         w.isReleasedWhenClosed = false; w.delegate = self; w.center(); welcome = w
         front(); w.makeKeyAndOrderFront(nil); w.orderFrontRegardless()
     }
@@ -266,6 +268,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         func mid(_ p: String) -> CGPoint { let s = c.slot(id: "a:" + p)!; return CGPoint(x: s.x + s.w / 2, y: 35) }
         func check(_ n: String, _ ok: Bool) { print(ok ? "OK  " : "HONG", n); fflush(stdout) }
         welcome?.close()        // cửa sổ chào mừng giữ dock hiện, làm sai các bài thử ẩn
+        if ProcessInfo.processInfo.environment["BEN_SELFTEST"] == "man" { guard ProcessInfo.processInfo.environment["BEN_HOME"] != nil else { print("Cần BEN_HOME để không đụng tới cấu hình thật."); exit(2) }; MainActor.assumeIsolated { ScreenTest.run(self, c) }; return }
         if ProcessInfo.processInfo.environment["BEN_SELFTEST"] == "thu" { petTest(c, v, ev, check); print("HET"); fflush(stdout); return }
         let s = Store.shared, a = s.ws.apps
         v.mouseDown(with: ev(.leftMouseDown, mid(a[1])))

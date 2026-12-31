@@ -21,6 +21,7 @@ struct Slot: Identifiable, Equatable { var item: DockItem; var x: Double; var w:
     var total = 0.0
     @ObservationIgnored var rest0 = 0.0      // chỗ bắt đầu và bề dài của dock lúc không phóng to
     @ObservationIgnored var restW = 0.0
+    @ObservationIgnored var wide = 0.0       // bề ngang màn hình, để nhãn tên không tràn ra ngoài
     var height = 66.0
     var k = 1.0
     var reveal = 1.0
@@ -96,15 +97,23 @@ final class DockController: NSObject {
         checkCover(); sync()
     }
     @objc private func seen() { if visible { wake() } }
-    private var visible: Bool { panel.occlusionState.contains(.visible) }
+    private var visible: Bool { Self.stepping || panel.occlusionState.contains(.visible) }
     func close() { NotificationCenter.default.removeObserver(self); link?.invalidate(); link = nil; hush(); panel.orderOut(nil); panel.close() }
+
+    /// Màn hình của dock này. Bài kiểm tra cỡ màn hình đặt `thu` để giả lập màn khác; ngoài ra luôn đọc từ màn hình thật.
+    var thu: CGSize?
+    static var stepping = false      // bài kiểm tra tự đếm nhịp vẽ
+    var area: NSRect { let f = screen.frame; return thu.map { NSRect(origin: f.origin, size: $0) } ?? f }
+
+    /// Chỉ dùng khi kiểm tra: đặt dock ngay vào thế phóng to hết cỡ quanh `x`, hoặc thế nghỉ.
+    func park(_ x: Double?) { amp = x == nil || !cfg.magnifyOn ? 0 : 1; mx = x ?? mx; edgeL = Slip(); edgeR = Slip(); layout() }
 
     func place() { panel.setFrame(home, display: true) }
 
     /// Dock macOS đổi chế độ mà không báo thì vẫn về đúng mép.
     func settle() { if panel.frame != home { place(); wake() } }
     private var home: NSRect {
-        let f = screen.frame, base = SystemDock.autohides ? 0 : max(0, screen.visibleFrame.minY - f.minY)
+        let f = area, base = SystemDock.autohides || thu != nil ? 0 : max(0, screen.visibleFrame.minY - f.minY)
         // Khi Dock macOS đã ẩn, hệ thống vẫn chừa vài điểm ở mép; bỏ qua phần đó.
         let y = f.minY + (base < 8 ? 0 : base)
         return NSRect(x: f.minX, y: y, width: f.width, height: Self.windowH)
@@ -113,7 +122,7 @@ final class DockController: NSObject {
     // MARK: Bố cục
 
     private var items: [DockItem] = []
-    private var before: (ws: String, widgets: [WidgetKind], size: Double)?
+    private var before: (ws: String, widgets: [WidgetKind], size: Double, mag: Double, wide: Double)?
     func rebuild() {
         let ws = Store.shared.ws, was = state.slots, wasX0 = state.x0, wasR = state.x0 + state.total
         var out: [DockItem] = [.workspace] + ws.apps.map { .app($0) }
@@ -126,7 +135,8 @@ final class DockController: NSObject {
         out.append(.sep(2)); out += ws.folders.map { .folder($0) }; out.append(.trash)
         var ids = Set<String>(); items = out.filter { ids.insert($0.id).inserted }
         let vL = edgeL.v, vR = edgeR.v; edgeL = Slip(); edgeR = Slip(); layout()
-        let now = (ws: ws.id, widgets: ws.widgets, size: cfg.iconSize), ok = before.map { $0 == now } ?? false; before = now
+        // Đổi cỡ, đổi mức phóng to hay đổi màn hình thì cả dock đổi ngay một lượt; chỉ thêm bớt, đổi chỗ app mới trượt.
+        let now = (ws: ws.id, widgets: ws.widgets, size: cfg.iconSize, mag: cfg.magnifyOn ? cfg.magnify : 1, wide: Double(area.width)), ok = before.map { $0 == now } ?? false; before = now
         if ok, !Motion.reduced, state.reveal > 0.5 { edgeL.v = vL; edgeR.v = vR; slide(from: was, wasX0, wasR) } else { state.slips = [:]; state.gone = [] }
         wake()
     }
@@ -180,12 +190,12 @@ final class DockController: NSObject {
         }
     }
     private func layout() {
-        let W = screen.frame.width, pad = 9.0, m = cfg.magnifyOn ? cfg.magnify - 1 : 0
+        let W = area.width, pad = 9.0, m = cfg.magnifyOn ? cfg.magnify - 1 : 0
         let raw = items.reduce(0) { $0 + width($1) } + pad * 2
         let R0 = cfg.iconSize * 2.5
         let k = min(1, (W - 28) / (raw + m * R0)), R = R0 * k
         let restTotal = raw * k, start = (W - restTotal) / 2
-        state.rest0 = start; state.restW = restTotal
+        state.rest0 = start; state.restW = restTotal; state.wide = W
         // Độ giãn tích luỹ quanh con trỏ; điểm nằm dưới con trỏ luôn đứng yên.
         let a = amp * m
         func E(_ t: Double) -> Double { abs(t) >= R ? a * R / 2 * (t < 0 ? -1 : 1) : a * (t / 2 + R / (2 * .pi) * sin(.pi * t / R)) }
@@ -218,7 +228,7 @@ final class DockController: NSObject {
 
     func pointer(_ s: NSPoint, dragging: Bool = false) {
         let p = CGPoint(x: s.x - panel.frame.minX, y: s.y - panel.frame.minY)
-        let onScreen = NSMouseInRect(s, screen.frame.insetBy(dx: -1, dy: -1), false)
+        let onScreen = NSMouseInRect(s, area.insetBy(dx: -1, dy: -1), false)
         let was = mouse; prevMouseX = mouse.x; mouse = p
         let xs = p.x >= state.x0 && p.x <= state.x0 + state.total
         var top = Self.margin + state.height
@@ -291,7 +301,7 @@ final class DockController: NSObject {
         guard state.reveal < 0.3 || !visible else { return }
         pops.filter { $0.path == path }.forEach(drop)
         let px = Store.shared.theme.pixel, i = Apps.shared.icon(path)
-        pops.append(BellPanel(path: path, icon: px ? Apps.shared.pixelated(i) : i, badge: Apps.shared.badges[path], size: s.icon, x: panel.frame.minX + s.x + s.w / 2, floor: screen.frame.minY, pixel: px, scale: screen.backingScaleFactor) { [weak self] in self?.drop($0) })
+        pops.append(BellPanel(path: path, icon: px ? Apps.shared.pixelated(i) : i, badge: Apps.shared.badges[path], size: s.icon, x: panel.frame.minX + s.x + s.w / 2, floor: area.minY, pixel: px, scale: screen.backingScaleFactor) { [weak self] in self?.drop($0) })
     }
     private func drop(_ p: BellPanel) { p.orderOut(nil); p.close(); pops.removeAll { $0 === p } }
     /// App đã được mở lên thì thôi nhảy.
@@ -299,9 +309,10 @@ final class DockController: NSObject {
     private func hush() { ringing = [:]; pops.forEach(drop) }
 
     var frames = 0, worst = 0.0, slow = 0          // để đo khi thử
-    private func step(_ l: Beat) {
+    private func step(_ l: Beat) { if !Self.stepping { step(at: l.timestamp) } }
+    func step(at t: Double) {
         frames += 1
-        let t = l.timestamp, dt = last == 0 ? 1 / 60 : min(0.4, t - last); last = t
+        let dt = last == 0 ? 1 / 60 : min(0.4, t - last); last = t
         if frames > 1 { worst = max(worst, dt); if dt > 0.025 { slow += 1 } }
         var busy = false
         let aT = cfg.magnifyOn && inside && state.drag == nil && Arranger.shared.kind == nil && !menuOpen ? 1.0 : 0.0
@@ -336,7 +347,7 @@ final class DockController: NSObject {
 
         let river = cfg.theme == .ben && state.reveal > 0.02
         let still = Motion.reduced
-        if !visible && !busy && t >= petUntil { l.isPaused = true; return }      // đang ở sau app toàn màn hình
+        if !visible && !busy && t >= petUntil { link?.isPaused = true; return }      // đang ở sau app toàn màn hình
         if river && !(still && !busy) {
             state.water.step(dt); state.frame &+= 1
             if state.water.restless && !still { busy = true }
@@ -350,11 +361,11 @@ final class DockController: NSObject {
         let live = th.id != .ben && state.reveal > 0.02 && (th.live || (th.reactive && state.pull > 0.01))
         // Cảnh nền vẽ đúng 60 hình mỗi giây, kể cả khi màn hình chạy 120.
         if live && !still { if visible, !busy, !inside { pace.tick(dt, t, mode: cfg.smooth) }; state.time += dt; if t - drawn > pace.gap { drawn = t; state.frame &+= 1 } }
-        if busy || inside { l.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120) }
+        if busy || inside { link?.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120) }
         else if (river || live || pets) && !still || t < petUntil {
-            l.preferredFrameRateRange = CAFrameRateRange(minimum: pace.rate, maximum: 60, preferred: pace.rate)
+            link?.preferredFrameRateRange = CAFrameRateRange(minimum: pace.rate, maximum: 60, preferred: pace.rate)
         }
-        else { l.isPaused = true }
+        else { link?.isPaused = true }
     }
     func minuteTick() { state.frame &+= 1 }
 

@@ -2,6 +2,13 @@
 
 Bản mới nhất ở trên cùng. Tải tại [trang phát hành](https://github.com/kiichingo/dock-studio/releases).
 
+## 1.2.4 (31/12/2026)
+
+- Sửa lỗi nền và cảnh lệch khỏi icon khi dock gần đầy màn hình, nhất là lúc chọn More Space.
+- Chỉnh lại dock cho mọi cỡ màn hình, từ MacBook nhỏ tới 4K, 5K và siêu rộng.
+- Cửa sổ chào mừng, Cài đặt và bảng tiện ích tự vừa màn hình thấp.
+- Kéo thanh phóng to thì nền và icon đổi cùng lúc.
+
 ## 1.2.3 (31/12/2026)
 
 - Sửa lỗi app sập ngay khi mở với 6 giao diện: Thảo nguyên, Đế chế, Dàn âm thanh, Áo len Giáng sinh, Dây tóc, Không gian.

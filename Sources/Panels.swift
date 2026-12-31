@@ -18,6 +18,7 @@ final class Popup {
     private var panel: KeyPanel?
     private var anchor = 0.0
     var isOpen: Bool { panel != nil }
+    var frame: NSRect? { panel?.frame }
 
     func toggle(_ k: PopKind, _ c: DockController, _ s: Slot) {
         if kind == k && owner === c { close(); return }
@@ -37,9 +38,11 @@ final class Popup {
     }
     private func fit(_ s: CGSize) {
         guard let p = panel, let o = owner, s.width > 10 else { return }
-        let f = o.screen.frame
+        let f = o.area
         let x = (anchor - s.width / 2).clamped(f.minX + 4, f.maxX - s.width - 4)
-        p.setFrame(NSRect(x: x, y: o.panel.frame.minY + DockController.margin + o.state.height + 2, width: s.width, height: s.height), display: true)
+        // Màn hình thấp thì hạ bảng xuống, che bớt dock còn hơn mất phần đầu bảng.
+        let y = min(o.panel.frame.minY + DockController.margin + o.state.height + 2, f.maxY - NSStatusBar.system.thickness - 4 - s.height)
+        p.setFrame(NSRect(x: x, y: max(f.minY, y), width: s.width, height: s.height), display: true)
     }
     func close() {
         guard let p = panel else { return }
