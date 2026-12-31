@@ -18,9 +18,16 @@ struct Scene: Seen {
         ZStack(alignment: .topLeading) {
             Group {
                 switch theme.id {
-                case .kinh: Color.clear.glass(shape.radius)
-                case .kinhtrong: Color.clear.glass(shape.radius, clear: true).overlay(shape.strokeBorder(.white.opacity(0.35), lineWidth: 1))
-                case .suong: Color.clear.glass(shape.radius).overlay(shape.fill(LinearGradient(colors: [Color(hex: 0xF7FAFB, 0.86), Color(hex: 0xDCE7EB, 0.78)], startPoint: .top, endPoint: .bottom))).overlay(shape.strokeBorder(.white, lineWidth: 1.2))
+                // Độ trong chỉnh ở Cài đặt, mục Giao diện. Ở 0.5 mỗi giao diện giữ nguyên như gốc.
+                case .kinh:
+                    let c = Store.shared.config.glassClarity.clamped(0, 1)
+                    Color.clear.glass(shape.radius, clear: c > 0.5).overlay(shape.fill(Color(nsColor: .windowBackgroundColor).opacity(c > 0.5 ? (1 - c) * 0.6 : (0.5 - c) * 1.8)).allowsHitTesting(false))
+                case .kinhtrong:
+                    let c = Store.shared.config.glassClarity.clamped(0, 1)
+                    Color.clear.glass(shape.radius, clear: true).overlay(shape.fill(Color.black.opacity(max(0, 0.5 - c) * 1.4)).allowsHitTesting(false)).overlay(shape.strokeBorder(.white.opacity(min(0.35, (1 - c) * 0.7)), lineWidth: 1))
+                case .suong:
+                    let c = Store.shared.config.glassClarity.clamped(0, 1), m = c > 0.5 ? 1 - (c - 0.5) * 1.6 : 1 + (0.5 - c) * 0.4
+                    Color.clear.glass(shape.radius, clear: c > 0.75).overlay(shape.fill(LinearGradient(colors: [Color(hex: 0xF7FAFB, min(1, 0.86 * m)), Color(hex: 0xDCE7EB, min(1, 0.78 * m))], startPoint: .top, endPoint: .bottom))).overlay(shape.strokeBorder(.white, lineWidth: 1.2))
                 case .muc: shape.fill(Color(hex: 0x0D0E10)).overlay(shape.strokeBorder(.white.opacity(0.09)))
                 default:
                     // Hoạ tiết đứng yên theo màn hình, chỉ khuôn dock nở ra nên không phải vẽ lại khi phóng to.

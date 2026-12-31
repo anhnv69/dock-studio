@@ -65,6 +65,7 @@ struct Config: Codable {
     var hideMode = HideMode.dodge
     var room = RoomMode.full    // chừa chỗ cho dock khi luôn hiện
     var allScreens = false
+    var glassClarity = 0.5      // độ trong của kính: 0 là đục, 0.5 giữ nguyên giao diện, 1 là trong nhất
     var showLabels = true
     var showBoat = true
     var smooth = Smooth.auto    // số hình mỗi giây của cảnh
