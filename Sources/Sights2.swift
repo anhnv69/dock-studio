@@ -98,9 +98,12 @@ extension Pen {
     func hanoitoi() { hanoiDem(rain: false) }
     func hanoiDem(rain: Bool) {
         if !rain {
+            // Nền trời đêm phía sau cảnh, để đèn và sao vẫn rõ khi phía sau dock là cửa sổ sáng màu.
+            let sky = Path(roundedRect: CGRect(x: shape.radius * 0.6, y: top - 63 * k, width: w - shape.radius * 1.2, height: 63 * k + 3), cornerRadius: 15 * k)
+            g.fill(sky, with: .linearGradient(Gradient(stops: [.init(color: Color(hex: 0x070D24, 0), location: 0), .init(color: Color(hex: 0x070D24, 0.9), location: 0.2), .init(color: Color(hex: 0x14224A, 0.96), location: 1)]), startPoint: pt(0, top - 63 * k), endPoint: pt(0, top)))
             // Trăng và sao lấp lánh
-            for i in 0..<Int(w / (26 * k)) { let x = (Double(i) + hash(i, 2)) * 26 * k, y = top - (34 + 27 * hash(i, 3)) * k, tw = 0.45 + 0.55 * abs(sin(t * (0.5 + hash(i, 4)) + Double(i))); g.fill(oval(x, y, (0.5 + 0.6 * hash(i, 5)) * k, (0.5 + 0.6 * hash(i, 5)) * k), with: c(0xFFFFFF, 0.9 * tw * edge(x))) }
-            let mx = w * (small ? 0.78 : 0.5), my = top - 49 * k
+            for i in 0..<Int(w / (26 * k)) { let x = (Double(i) + hash(i, 2)) * 26 * k, y = top - (30 + 24 * hash(i, 3)) * k, tw = 0.45 + 0.55 * abs(sin(t * (0.5 + hash(i, 4)) + Double(i))); g.fill(oval(x, y, (0.7 + 0.8 * hash(i, 5)) * k, (0.7 + 0.8 * hash(i, 5)) * k), with: c(0xFFFFFF, 0.9 * tw * edge(x))) }
+            let mx = w * (small ? 0.78 : 0.5), my = top - 46 * k
             glow(mx, my, 30 * k, 0xDCE8FF, 0.4); g.fill(oval(mx, my, 6.5 * k, 6.5 * k), with: c(0xF6F2DC)); g.fill(oval(mx + 2 * k, my - 1.6 * k, 1.4 * k, 1.4 * k), with: c(0xD8D2B8, 0.6)); g.fill(oval(mx - 2.2 * k, my + 1.8 * k, 1.8 * k, 1.8 * k), with: c(0xD8D2B8, 0.5))
         }
         let far: [UInt32] = [0x2A3A52, 0x33485E, 0x3E566A], near: [UInt32] = [0x16283A, 0x1F3646, 0x2C4A54], n = small ? 1 : max(4, Int(w / (200 * k)))
@@ -145,13 +148,13 @@ extension Pen {
         guard !small else { return }
         let cs: [UInt32] = [0xFFD27A, 0xFF7A59, 0x8FD0FF, 0xFFF2B0, 0xFF9EC4, 0x9DF0B0]
         for i in 0..<Int(w / (7 * k)) { let x = (Double(i) + hash(i, 11)) * 7 * k, y = top - (3 + 13 * hash(i, 12)) * k, tw = 0.3 + 0.7 * abs(sin(t * (0.8 + 1.4 * hash(i, 13)) + Double(i))); guard edge(x) > 0.3 else { continue }
-            g.fill(oval(x, y, 0.75 * k, 0.75 * k), with: c(cs[i % 6], tw)); if i % 3 == 0 { glow(x, y, 4 * k, cs[i % 6], 0.4 * tw) } }
+            glow(x, y, 5 * k, cs[i % 6], 0.5 * tw); g.fill(oval(x, y, 1.2 * k, 1.2 * k), with: c(cs[i % 6], 0.5 + 0.5 * tw)) }
         for (a, b) in [(0.015, 0.17), (0.665, 0.985)] { let n = max(1, Int((b - a) * w / (46 * k))), y0 = top - 18 * k
-            for s in 0...n { let x = (a + (b - a) * Double(s) / Double(n)) * w; g.stroke(Path { $0.move(to: pt(x, top - 1.6 * k)); $0.addLine(to: pt(x, y0)) }, with: c(0x2A2C34), lineWidth: 0.9 * k) }
+            for s in 0...n { let x = (a + (b - a) * Double(s) / Double(n)) * w; g.stroke(Path { $0.move(to: pt(x, top - 1.6 * k)); $0.addLine(to: pt(x, y0)) }, with: c(0x8A8E9C), lineWidth: 0.9 * k) }
             for s in 0..<n { let x0 = (a + (b - a) * Double(s) / Double(n)) * w, x1 = (a + (b - a) * Double(s + 1) / Double(n)) * w
-                var p = Path(); p.move(to: pt(x0, y0)); p.addQuadCurve(to: pt(x1, y0), control: pt((x0 + x1) / 2, y0 + 9 * k)); g.stroke(p, with: c(0x14161C, 0.75), lineWidth: 0.6)
-                for j in 1..<8 { let u = Double(j) / 8, x = x0 + (x1 - x0) * u, y = y0 + 18 * k * u * (1 - u) + 1 * k, col = cs[(s * 7 + j) % 6], tw = 0.55 + 0.45 * sin(t * 2.4 + Double(s * 7 + j) * 1.7); glow(x, y, 4.5 * k, col, 0.45 * tw); g.fill(oval(x, y, 1 * k, 1.2 * k), with: c(col, 0.6 + 0.4 * tw)) } } }
-        var x = -68.0; while x <= 42 { let y = -8 - 8.4 * (1 - pow((x + 14) / 58, 2)) - 4.6, px = w * 0.254 + x * k, py = top + (2 + y) * k, tw = 0.6 + 0.4 * sin(t * 2 + x); glow(px, py, 4 * k, 0xFFB45A, 0.5 * tw); g.fill(oval(px, py, 0.8 * k, 0.8 * k), with: c(0xFFF2CF, tw)); x += 7.8 }
+                var p = Path(); p.move(to: pt(x0, y0)); p.addQuadCurve(to: pt(x1, y0), control: pt((x0 + x1) / 2, y0 + 9 * k)); g.stroke(p, with: c(0xC8CCD8, 0.7), lineWidth: 0.6)
+                for j in 1..<8 { let u = Double(j) / 8, x = x0 + (x1 - x0) * u, y = y0 + 18 * k * u * (1 - u) + 1 * k, col = cs[(s * 7 + j) % 6], tw = 0.55 + 0.45 * sin(t * 2.4 + Double(s * 7 + j) * 1.7); glow(x, y, 7 * k, col, 0.6 * tw); g.fill(oval(x, y, 1.7 * k, 2 * k), with: c(col, 0.7 + 0.3 * tw)); g.fill(oval(x, y, 0.7 * k, 0.8 * k), with: c(0xFFFFFF, 0.9 * tw)) } } }
+        var x = -68.0; while x <= 42 { let y = -8 - 8.4 * (1 - pow((x + 14) / 58, 2)) - 4.6, px = w * 0.254 + x * k, py = top + (2 + y) * k, tw = 0.6 + 0.4 * sin(t * 2 + x); glow(px, py, 6 * k, 0xFFB45A, 0.65 * tw); g.fill(oval(px, py, 1.3 * k, 1.3 * k), with: c(0xFFF2CF, tw)); x += 7.8 }
     }
     /// Cờ đỏ sao vàng bay.
     func wave(_ x: Double, _ y: Double, _ W: Double, _ H: Double) {
