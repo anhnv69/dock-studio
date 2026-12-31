@@ -40,7 +40,7 @@ struct Scene: Seen {
                     ZStack(alignment: .topLeading) {
                         if a < 1 { Color.clear.glass(shape.radius, clear: true) }
                         Backdrop.image(theme.id, k, h + up, wide: tw == 3400)
-                            .frame(width: tw, height: h + up).offset(x: -x0.rounded(.down).clamped(0, max(0, tw - w))).frame(width: w, alignment: .topLeading).clipShape(shape).opacity(a)
+                            .frame(width: tw, height: h + up).scaleEffect(x: max(1, w / tw), anchor: .leading).offset(x: -x0.rounded(.down).clamped(0, max(0, tw - w))).frame(width: w, alignment: .topLeading).clipShape(shape).opacity(a)
                     }
                 }
             }
