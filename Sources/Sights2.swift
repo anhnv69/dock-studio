@@ -111,8 +111,9 @@ extension Pen {
         inside { l in
             if rain { for i in 0..<Int(w / (34 * k)) { let u = frac(t * 0.7 + hash(i, 4)), m = Int(t * 0.7 + hash(i, 4)), x = hash(i, m) * w, y = top + (0.1 + 0.85 * hash(i, m + 50)) * h; l.stroke(oval(x, y, 9 * k * u, 3 * k * u), with: c(0xDCEBFF, 0.6 * (1 - u)), lineWidth: 1) } }
             if !small { for (x, z) in [(0.09, 1.0), (0.91, 0.9)] { mirror(l, "khue", Art.khue, w * x, z, 0.2) { Art.khueVan($0) } }; mirror(l, "huc", Art.huc, w * 0.254, 1, 0.42, Art.theHuc); mirror(l, "chua", Art.chuaFrame, w * 0.418, 1.15, 0.4, Art.motCot) }
-            mirror(l, "tower", Art.turtleFrame, w * (small ? 0.5 : 0.582), small ? 0.9 : 1.12, 0.5, Art.turtleTower); ripples(l, 80, 0xBCD4F5, 0.2); ripples(l, 30, 0x05090F, 0.35) }
+            mirror(l, "tower", Art.turtleFrame, w * (small ? 0.5 : 0.582), small ? 0.9 : 1.12, 0.5, Art.turtleTower); ripples(l, 80, 0xBCD4F5, 0.2); ripples(l, 30, 0x05090F, 0.35); if !rain { bongDen(l) } }
         quay(0, small ? 0.2 : 0.175, 0x6E6C74, 0x35343C); quay(small ? 0.84 : 0.66, 1, 0x6E6C74, 0x35343C); rim(0x8FB6E8, 0.3)
+        if !rain { quangDen() }
         if !small {
             glow(w * 0.254, top - 4 * k, 34 * k, 0xE5484D, 0.3)
             put("huc", Art.huc, w * 0.254, top + 2 * k, 1, Art.theHuc); put("chua", Art.chuaFrame, w * 0.418, top + 1.5 * k, 1.15, Art.motCot); put("khue", Art.khue, w * 0.09, top - 1.6 * k, 0.98, Art.khueVan); put("cotco", Art.cotco, w * 0.91, top - 1.6 * k, 0.98, Art.flagTower)
@@ -125,7 +126,32 @@ extension Pen {
         }
         glow(w * (small ? 0.5 : 0.582), top - 16 * k, 30 * k, 0xFFD27A, 0.32)
         put("tower", Art.turtleFrame, w * (small ? 0.5 : 0.582), top, small ? 0.9 : 1.12, Art.turtleTower)
-        if rain { rainfall() }
+        if rain { rainfall() } else { denDay() }
+    }
+    /// Hà Nội tối: quầng đèn hắt lên sau từng công trình, thở nhẹ.
+    func quangDen() {
+        guard !small else { return }
+        for (n, q) in [(0.09, 0xFFD27A, 20.0, 30.0), (0.254, 0xFF5A4A, 9, 36), (0.418, 0xFFB45A, 18, 28), (0.582, 0xFFE2A0, 18, 32), (0.91, 0xFFD27A, 22, 30)].enumerated() { glow(q.0 * w, top - q.2 * k, q.3 * k, UInt32(q.1), 0.3 + 0.07 * sin(t * 1.1 + Double(n) * 1.7)) }
+    }
+    /// Hà Nội tối: bóng đèn loang dọc xuống mặt hồ, rung theo sóng, và ánh lấp lánh.
+    func bongDen(_ l: GraphicsContext) {
+        let xs: [(Double, UInt32)] = small ? [(0.5, 0xFFE2A0)] : [(0.09, 0xFFD27A), (0.254, 0xFF5A4A), (0.418, 0xFFB45A), (0.582, 0xFFE2A0), (0.746, 0xFFC24B), (0.91, 0xFFD27A), (0.69, 0xFFE2A0), (0.80, 0xFFE2A0), (0.86, 0xFFE2A0)]
+        for (n, q) in xs.enumerated() { let x = q.0 * w, a = 0.34 + 0.12 * sin(t * 1.7 + Double(n) * 1.3), b = (n < 6 ? 10 : 4.5) * k
+            for j in 0..<9 { let v = Double(j) / 9, y = top + (0.05 + v * 0.82) * h, wob = sin(t * 2.2 + Double(j) * 1.9 + Double(n)) * 2.6 * k, hw = b * (1 - v * 0.55); l.fill(Path(roundedRect: CGRect(x: x - hw + wob, y: y, width: hw * 2, height: 1.5 * k), cornerRadius: 0.75 * k), with: c(q.1, a * (1 - v))) } }
+        for i in 0..<Int(w / (20 * k)) { let u = frac(t * 0.7 + hash(i, 4)), m = Int(t * 0.7 + hash(i, 4)), x = hash(i, m) * w, y = top + (0.08 + 0.8 * hash(i, m + 50)) * h, r = 2.4 * k * sin(u * .pi); var p = Path(); p.move(to: pt(x - r, y)); p.addLine(to: pt(x + r, y)); p.move(to: pt(x, y - r)); p.addLine(to: pt(x, y + r)); l.stroke(p, with: c(0xFFE9B0, 0.85 * sin(u * .pi)), lineWidth: 0.8) }
+    }
+    /// Hà Nội tối: đèn nháy trong tán cây, dây đèn màu dọc hai bờ, đèn trên cầu Thê Húc.
+    func denDay() {
+        guard !small else { return }
+        let cs: [UInt32] = [0xFFD27A, 0xFF7A59, 0x8FD0FF, 0xFFF2B0, 0xFF9EC4, 0x9DF0B0]
+        for i in 0..<Int(w / (7 * k)) { let x = (Double(i) + hash(i, 11)) * 7 * k, y = top - (3 + 13 * hash(i, 12)) * k, tw = 0.3 + 0.7 * abs(sin(t * (0.8 + 1.4 * hash(i, 13)) + Double(i))); guard edge(x) > 0.3 else { continue }
+            g.fill(oval(x, y, 0.75 * k, 0.75 * k), with: c(cs[i % 6], tw)); if i % 3 == 0 { glow(x, y, 4 * k, cs[i % 6], 0.4 * tw) } }
+        for (a, b) in [(0.015, 0.17), (0.665, 0.985)] { let n = max(1, Int((b - a) * w / (46 * k))), y0 = top - 18 * k
+            for s in 0...n { let x = (a + (b - a) * Double(s) / Double(n)) * w; g.stroke(Path { $0.move(to: pt(x, top - 1.6 * k)); $0.addLine(to: pt(x, y0)) }, with: c(0x2A2C34), lineWidth: 0.9 * k) }
+            for s in 0..<n { let x0 = (a + (b - a) * Double(s) / Double(n)) * w, x1 = (a + (b - a) * Double(s + 1) / Double(n)) * w
+                var p = Path(); p.move(to: pt(x0, y0)); p.addQuadCurve(to: pt(x1, y0), control: pt((x0 + x1) / 2, y0 + 9 * k)); g.stroke(p, with: c(0x14161C, 0.75), lineWidth: 0.6)
+                for j in 1..<8 { let u = Double(j) / 8, x = x0 + (x1 - x0) * u, y = y0 + 18 * k * u * (1 - u) + 1 * k, col = cs[(s * 7 + j) % 6], tw = 0.55 + 0.45 * sin(t * 2.4 + Double(s * 7 + j) * 1.7); glow(x, y, 4.5 * k, col, 0.45 * tw); g.fill(oval(x, y, 1 * k, 1.2 * k), with: c(col, 0.6 + 0.4 * tw)) } } }
+        var x = -68.0; while x <= 42 { let y = -8 - 8.4 * (1 - pow((x + 14) / 58, 2)) - 4.6, px = w * 0.254 + x * k, py = top + (2 + y) * k, tw = 0.6 + 0.4 * sin(t * 2 + x); glow(px, py, 4 * k, 0xFFB45A, 0.5 * tw); g.fill(oval(px, py, 0.8 * k, 0.8 * k), with: c(0xFFF2CF, tw)); x += 7.8 }
     }
     /// Cờ đỏ sao vàng bay.
     func wave(_ x: Double, _ y: Double, _ W: Double, _ H: Double) {
