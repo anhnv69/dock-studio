@@ -37,7 +37,7 @@ struct DockLive: Seen {
         ZStack(alignment: .topLeading) {
             Color.clear
             if th.id == .ben {
-                RiverDock(state: state).offset(x: x0, y: y)
+                RiverDock(state: state).opacity(Scene.fade).offset(x: x0, y: y)
                 if Store.shared.config.showBoat { BoatOnWater(state: state) }
                 if pets { Pier(w: w, k: k).equatable().frame(width: w, height: 24 * k).offset(x: x0, y: H - M - h - 8 * k) }
             }

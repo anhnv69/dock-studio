@@ -64,9 +64,10 @@ struct LookTab: Seen {
             if s.config.theme == .ben { Section { Toggle(isOn: $s.config.showBoat) { Text("Thuyền trên mặt nước"); Text("Trôi từ trái sang phải trong một ngày. Khi hẹn giờ tập trung, thuyền đi theo phiên.") } } }
             Section {
                 LabeledContent("Cỡ biểu tượng") { HStack { Slider(value: $s.config.iconSize, in: 32...72); Text("\(Int(s.config.iconSize)) pt").monospacedDigit().frame(width: 48, alignment: .trailing) } }
-                if [.kinh, .kinhtrong, .suong].contains(s.config.theme) {
-                    LabeledContent { HStack { Slider(value: $s.config.glassClarity, in: 0...1); Text("\(Int((s.config.glassClarity * 100).rounded()))%").monospacedDigit().frame(width: 48, alignment: .trailing) } } label: { Text("Độ trong của kính"); Text("50% là mức gốc của giao diện. Kéo phải cho trong hơn, kéo trái cho đục hơn.") }
-                } else { LabeledContent { Text("Chọn giao diện Kính, Kính trong hoặc Sương mờ để chỉnh").foregroundStyle(.secondary) } label: { Text("Độ trong của kính") } }
+                LabeledContent { HStack { Slider(value: $s.config.glassClarity, in: 0...1); Text("\(Int((s.config.glassClarity * 100).rounded()))%").monospacedDigit().frame(width: 48, alignment: .trailing) } } label: {
+                    Text("Độ trong của kính")
+                    Text([.kinh, .kinhtrong, .suong].contains(s.config.theme) ? "50% là mức gốc của giao diện. Kéo phải cho trong hơn, kéo trái cho đục hơn." : "Giao diện này vốn có nền đặc. Kéo quá 50% thì nền trong dần, để lộ hình nền phía sau.")
+                }
                 Toggle("Phóng to khi rê chuột", isOn: $s.config.magnifyOn)
                 if s.config.magnifyOn { LabeledContent("Mức phóng to") { HStack { Slider(value: $s.config.magnify, in: 1.1...2); Text("\(Int(s.config.magnify * 100))%").monospacedDigit().frame(width: 48, alignment: .trailing) } } }
                 Toggle("Hiện thú nuôi trên dock", isOn: Binding(get: { !Pets.shared.hidden }, set: { Pets.shared.hidden = !$0 }))

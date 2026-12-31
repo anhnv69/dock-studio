@@ -10,6 +10,8 @@ struct Scene: Seen {
     var playing = false, cars = 5
     var groups: [ClosedRange<Double>] = []
     var still = false           // chỉ vẽ nền đứng yên, phần động do DockLive vẽ
+    /// Độ đặc của nền ở giao diện không phải kính: quá 0.5 thì nền trong dần, để lộ lớp kính trong phía sau.
+    static var fade: Double { let c = Store.shared.config.glassClarity.clamped(0, 1); return c > 0.5 ? 1 - (c - 0.5) * 1.8 : 1 }
     static func moves(_ id: ThemeID) -> Bool { ![.kinh, .kinhtrong, .suong, .muc].contains(id) }
 
     var seen: some View {
@@ -28,12 +30,18 @@ struct Scene: Seen {
                 case .suong:
                     let c = Store.shared.config.glassClarity.clamped(0, 1), m = c > 0.5 ? 1 - (c - 0.5) * 1.6 : 1 + (0.5 - c) * 0.4
                     Color.clear.glass(shape.radius, clear: c > 0.75).overlay(shape.fill(LinearGradient(colors: [Color(hex: 0xF7FAFB, min(1, 0.86 * m)), Color(hex: 0xDCE7EB, min(1, 0.78 * m))], startPoint: .top, endPoint: .bottom))).overlay(shape.strokeBorder(.white, lineWidth: 1.2))
-                case .muc: shape.fill(Color(hex: 0x0D0E10)).overlay(shape.strokeBorder(.white.opacity(0.09)))
+                case .muc:
+                    let a = Self.fade
+                    ZStack { if a < 1 { Color.clear.glass(shape.radius, clear: true) }; shape.fill(Color(hex: 0x0D0E10)).overlay(shape.strokeBorder(.white.opacity(0.09))).opacity(a) }
                 default:
                     // Hoạ tiết đứng yên theo màn hình, chỉ khuôn dock nở ra nên không phải vẽ lại khi phóng to.
                     let tw = w > Self.small || x0 != 0 ? 3400.0 : Self.small
-                    Backdrop.image(theme.id, k, h + up, wide: tw == 3400)
-                        .frame(width: tw, height: h + up).offset(x: -x0.rounded(.down).clamped(0, max(0, tw - w))).frame(width: w, alignment: .topLeading).clipShape(shape)
+                    let a = Self.fade
+                    ZStack(alignment: .topLeading) {
+                        if a < 1 { Color.clear.glass(shape.radius, clear: true) }
+                        Backdrop.image(theme.id, k, h + up, wide: tw == 3400)
+                            .frame(width: tw, height: h + up).offset(x: -x0.rounded(.down).clamped(0, max(0, tw - w))).frame(width: w, alignment: .topLeading).clipShape(shape).opacity(a)
+                    }
                 }
             }
             .frame(width: w, height: h + up).offset(y: Self.head * k - up)
