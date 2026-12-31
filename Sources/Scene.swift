@@ -24,8 +24,9 @@ struct Scene: Seen {
                 case .muc: shape.fill(Color(hex: 0x0D0E10)).overlay(shape.strokeBorder(.white.opacity(0.09)))
                 default:
                     // Hoạ tiết đứng yên theo màn hình, chỉ khuôn dock nở ra nên không phải vẽ lại khi phóng to.
-                    Backdrop.image(theme.id, k, h + up, wide: w > Self.small || x0 != 0)
-                        .frame(width: w > Self.small || x0 != 0 ? 3400 : Self.small, height: h + up).offset(x: -x0.rounded(.down)).frame(width: w, alignment: .topLeading).clipShape(shape)
+                    let tw = w > Self.small || x0 != 0 ? 3400.0 : Self.small
+                    Backdrop.image(theme.id, k, h + up, wide: tw == 3400)
+                        .frame(width: tw, height: h + up).offset(x: -x0.rounded(.down).clamped(0, max(0, tw - w))).frame(width: w, alignment: .topLeading).clipShape(shape)
                 }
             }
             .frame(width: w, height: h + up).offset(y: Self.head * k - up)
