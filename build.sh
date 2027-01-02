@@ -5,7 +5,7 @@ set -e
 cd "${0:A:h}"
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 SDK=${SDK:-$DEVELOPER_DIR/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk}
-OUT=~/Library/Caches/ben-build; mkdir -p $OUT
+OUT=${BEN_OUT:-~/Library/Caches/ben-build}; mkdir -p $OUT
 APP="$OUT/Dock Studio.app"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Một gói cho cả hai loại chip. Phần chip Apple từ macOS 14; phần Intel từ macOS 12.3, dùng bộ thay thế trong Observe.swift và OldViews.swift (cờ OLDOS).
@@ -27,8 +27,8 @@ cat > "$APP/Contents/Info.plist" <<P
 <key>CFBundleExecutable</key><string>Ben</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.2.2</string>
-<key>CFBundleVersion</key><string>15</string>
+<key>CFBundleShortVersionString</key><string>1.3</string>
+<key>CFBundleVersion</key><string>18</string>
 <key>CFBundleDevelopmentRegion</key><string>vi</string>
 <key>LSMinimumSystemVersion</key><string>$MIN</string>
 <key>LSMinimumSystemVersionByArchitecture</key><dict><key>arm64</key><string>14.0</string><key>x86_64</key><string>$MIN</string></dict>

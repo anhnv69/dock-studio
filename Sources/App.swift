@@ -61,9 +61,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Pulse.at("ẩn Dock macOS"); if store.config.replaceDock { SystemDock.hide() } else { SystemDock.restore() }
         Pulse.at("dựng dock"); Pulse.remember(); buildDocks(); Pulse.at("thanh menu"); buildMenuBar()
         var lastKey = key(), lastScreens = store.config.allScreens, lastWs = store.ws, lastLook = "\(store.config.theme) \(store.config.iconSize)"
+        Shuffle.shared.start()
         store.onChange = { [weak self] in
             DispatchQueue.main.async {
                 guard let self else { return }
+                Shuffle.shared.changed()
                 if store.config.allScreens != lastScreens { lastScreens = store.config.allScreens; self.buildDocks() }
                 let look = "\(store.config.theme) \(store.config.iconSize)"; if look != lastLook { lastLook = look; self.purgeSoon() }
                 let k = self.key(); if k != lastKey { lastKey = k
@@ -107,6 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         every(2) { if self.uses(.system) { SystemStats.shared.tick() } }
         every(2) { if self.uses(.music), !self.fakeMouse || ProcessInfo.processInfo.environment["BEN_MEDIA"] == "nghe" { let a = CACurrentMediaTime(); Music.shared.listen(); if ProcessInfo.processInfo.environment["BEN_LOG"] != nil { print("NGHE", String(format: "%.2f ms", (CACurrentMediaTime() - a) * 1000), Music.shared.title, Music.shared.playing, Music.shared.source?.name ?? ""); fflush(stdout) } } }
         every(0.8) { if self.uses(.clipboard) { Clipboard.shared.tick() } }
+        every(10) { [weak self] in guard let self, ProcessInfo.processInfo.environment["BEN_SELFTEST"] == nil else { return }; Shuffle.shared.tick(busy: self.inUse) }
         every(60) { Updater.shared.tick() }; every(30) { [weak self] in let d = Store.isDusk(); if d != Store.shared.dusk { Store.shared.dusk = d; self?.purgeSoon() } }; DispatchQueue.main.asyncAfter(deadline: .now() + 20) { Updater.shared.tick() }
         every(30) { [weak self] in self?.refreshWidgets(); Trash.shared.tick(); Agenda.shared.reload(); self?.docks.forEach { $0.minuteTick() } }
         Pulse.at("tiện ích, thùng rác, nhạc"); refreshWidgets(); Trash.shared.tick(); _ = Music.shared; Apps.shared.onRing = { [weak self] p in self?.docks.forEach { $0.ring(p) } }; Apps.shared.onFront = { [weak self] p in self?.docks.forEach { $0.calm(p) } }
@@ -204,6 +207,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func moved() { if fakeMouse { return }; let p = NSEvent.mouseLocation; docks.forEach { $0.pointer(p) } }
     /// Những phần cấu hình làm đổi bố cục dock.
     private func key() -> String { let c = Store.shared.config, w = Store.shared.ws; return "\(c.current)|\(c.iconSize)|\(c.magnifyOn)|\(c.magnify)|\(c.showOtherRunning)|\(c.city.name)|\(w.apps)|\(w.folders)|\(w.widgets)|\((w.spans ?? [:]).sorted { $0.key < $1.key })" }
+    /// Đang dùng dở dock thì đợi xong mới tự đổi giao diện.
+    private var inUse: Bool {
+        if Popup.shared.isOpen || Arranger.shared.kind != nil || docks.contains(where: { $0.menuOpen || $0.holding != nil || $0.state.drag != nil }) { return true }
+        let p = NSEvent.mouseLocation; return !fakeMouse && docks.contains { $0.state.reveal > 0.5 && $0.dockRect.contains(p) }
+    }
     private func observeRunning() {
         withObservationTracking { _ = Apps.shared.running } onChange: { [weak self] in
             DispatchQueue.main.async { self?.docks.forEach { $0.rebuild() }; self?.observeRunning() }
@@ -227,19 +235,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Store.shared.config.replaceDock = on
     }
 
+    private static var tallest: Double { (NSScreen.main ?? NSScreen.screens.first).map { Double($0.visibleFrame.height) } ?? 900 }
+    static func settingsSize(_ visible: Double) -> NSSize { NSSize(width: 760, height: min(600, max(520, visible - 40))) }
     func openSettings(_ t: Tab? = nil) {
         Popup.shared.close()
         if let t { nav.tab = t }
         if settings == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 600), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-            w.title = "Cài đặt Dock Studio"; w.contentViewController = NSHostingController(rootView: SettingsView(nav: nav)); w.setContentSize(NSSize(width: 760, height: 600))
+            w.title = "Cài đặt Dock Studio"; w.contentViewController = NSHostingController(rootView: SettingsView(nav: nav)); w.setContentSize(Self.settingsSize(Self.tallest))
             w.isReleasedWhenClosed = false; w.delegate = self; w.center(); settings = w
         }
         Arranger.shared.editing = nav.tab == .widgets; front(); settings?.makeKeyAndOrderFront(nil); settings?.orderFrontRegardless(); docks.forEach { $0.sync() }
     }
     private func openWelcome() {
         let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        w.title = "Dock Studio"; w.contentViewController = NSHostingController(rootView: WelcomeView { [weak w] in w?.close() })
+        w.title = "Dock Studio"; w.contentViewController = NSHostingController(rootView: WelcomeView(room: Self.tallest - 40) { [weak w] in w?.close() })
         w.isReleasedWhenClosed = false; w.delegate = self; w.center(); welcome = w
         front(); w.makeKeyAndOrderFront(nil); w.orderFrontRegardless()
     }
@@ -266,6 +276,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         func mid(_ p: String) -> CGPoint { let s = c.slot(id: "a:" + p)!; return CGPoint(x: s.x + s.w / 2, y: 35) }
         func check(_ n: String, _ ok: Bool) { print(ok ? "OK  " : "HONG", n); fflush(stdout) }
         welcome?.close()        // cửa sổ chào mừng giữ dock hiện, làm sai các bài thử ẩn
+        if ProcessInfo.processInfo.environment["BEN_SELFTEST"] == "man" { guard ProcessInfo.processInfo.environment["BEN_HOME"] != nil else { print("Cần BEN_HOME để không đụng tới cấu hình thật."); exit(2) }; MainActor.assumeIsolated { ScreenTest.run(self, c) }; return }
         if ProcessInfo.processInfo.environment["BEN_SELFTEST"] == "thu" { petTest(c, v, ev, check); print("HET"); fflush(stdout); return }
         let s = Store.shared, a = s.ws.apps
         v.mouseDown(with: ev(.leftMouseDown, mid(a[1])))
@@ -295,7 +306,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         s.saveNow(); let d = try? Data(contentsOf: Store.dir.appendingPathComponent("config.json")); check("lưu cấu hình", d.flatMap { try? JSONDecoder().decode(Config.self, from: $0) }?.workspaces == s.config.workspaces)
         SystemStats.shared.tick(); Thread.sleep(forTimeInterval: 0.3); SystemStats.shared.tick(); let y = SystemStats.shared
         check("số liệu hệ thống cpu \(y.cpu) ram \(y.memUsed / y.memTotal) pin \(y.battery ?? -1)", y.cpu > 0 && y.memUsed > 0)
-        bellTest(c, check); roomTest(check)
+        bellTest(c, check); roomTest(check); shuffleTest(check)
         arrangeTest(c, v, ev, check)
         openSettings(.widgets); DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.galleryTest(c, v, ev, check) }
     }
@@ -324,6 +335,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         check("cầu Rồng phun lửa, phun nước ngẫu nhiên", b1.filter { $0 == .fire }.count > 80 && b1.filter { $0 == .water }.count > 80 && b1.contains { $0 == nil } && b1 != b2 && zip(b1, b1.dropFirst()).contains { $0 == .fire && $1 == .fire } && zip(b1, b1.dropFirst()).contains { $0 == .fire && $1 == .water })
         check("lượt phun nào cũng tắt hẳn trước lượt sau", (0..<300).allSatisfy { Breath.at((Double($0) + 0.9999) * Breath.turn, luck: 11) == nil })
         check("cảnh cao thì chừa nhiều hơn", Room.gap(.full, Theme.all[.hanoi]!, 1, pets: 48) == 71 && Room.gap(.full, Theme.all[.kinh]!, 1, pets: 0) == 8 && Room.gap(.snug, Theme.all[.hanoi]!, 1, pets: 48) == 8 && abs(Room.gap(.behind, Theme.all[.hanoi]!, 32.0 / 46, pets: 48) - 12) < 0.01 && Room.gap(.behind, Theme.all[.kinh]!, 1, pets: 48) == 8)
+    }
+    private func shuffleTest(_ check: (String, Bool) -> Void) {
+        let s = Store.shared, x = Shuffle.shared, keep = s.config, all = ThemeGroup.listed, t0 = Date()
+        func at(_ m: Double) -> Date { t0.addingTimeInterval(m * 60) }
+        check("tự đổi, cùng chủ đề: không ra khỏi nhóm, không trùng", all.allSatisfy { t in let g = Set(ThemeGroup.of(t).ids); return Set((0..<300).map { _ in Shuffle.next(.group, t) }) == g.subtracting([t]) })
+        check("tự đổi, ngẫu nhiên: đủ mọi giao diện, không lặp cái vừa dùng", Set((0..<5000).map { _ in Shuffle.next(.random, .ben) }) == Set(ThemeID.allCases).subtracting([.ben]))
+        var t = all[0]; let walk = all.map { _ in let o = t; t = Shuffle.next(.order, t); return o }
+        check("tự đổi, theo thứ tự: đúng danh sách rồi quay vòng", walk == all && t == all[0])
+        check("đủ tám mức thời gian", Shuffle.times.map(Shuffle.title) == ["30 phút", "1 tiếng", "2 tiếng", "3 tiếng", "4 tiếng", "6 tiếng", "12 tiếng", "1 ngày"])
+        let after = all[all.firstIndex(of: .hanoi)! + 1]      // giao diện đứng ngay sau Hà Nội trong danh sách
+        s.config.theme = .hanoi; s.config.shuffle = .order; x.changed(at: t0)
+        check("mức nào cũng đổi đúng giờ", Shuffle.times.allSatisfy { m in
+            s.config.theme = .hanoi; s.config.shuffleEvery = m; x.changed(at: t0); s.config.shuffleSince = t0.timeIntervalSince1970
+            x.tick(at: at(Double(m) - 0.1), busy: false); let early = s.config.theme
+            x.tick(at: at(Double(m)), busy: false); return early == .hanoi && s.config.theme == after && abs(s.config.shuffleSince - at(Double(m)).timeIntervalSince1970) < 0.01 })
+        s.config.theme = .hanoi; s.config.shuffleEvery = 60; x.changed(at: t0)
+        x.tick(at: at(70), busy: true); check("đang dùng dock thì đợi", s.config.theme == .hanoi)
+        x.tick(at: at(71), busy: false); check("dùng xong thì đổi", s.config.theme == after)
+        s.config.theme = .tet; x.changed(at: at(100)); x.tick(at: at(140), busy: false); check("tự tay chọn thì đếm lại từ đầu", s.config.theme == .tet)
+        x.start(); x.tick(at: at(900), busy: false); let once = s.config.theme; x.tick(at: at(901), busy: false); check("máy tắt lâu thì chỉ đổi một lần", once == .giangsinh && s.config.theme == once)
+        s.config.shuffleSince = at(9000).timeIntervalSince1970; x.tick(at: at(902), busy: false); check("đồng hồ bị vặn lùi thì đếm lại", s.config.theme == once && abs(s.config.shuffleSince - at(902).timeIntervalSince1970) < 0.01)
+        s.config.shuffle = .off; x.changed(at: t0); x.tick(at: at(99999), busy: false); check("tắt thì giữ nguyên", s.config.theme == once)
+        s.config = keep; x.start()
     }
     private func bellTest(_ c: DockController, _ check: (String, Bool) -> Void) {
         func f(_ a: [String: String], _ b: [String: String], _ skip: String = "") -> [String] { Bell.fresh(a, b) { $0 == skip } }

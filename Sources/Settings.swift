@@ -73,6 +73,10 @@ struct LookTab: Seen {
                 Toggle("Hiện thú nuôi trên dock", isOn: Binding(get: { !Pets.shared.hidden }, set: { Pets.shared.hidden = !$0 }))
                 Toggle("Hiện tên khi rê chuột", isOn: $s.config.showLabels)
             } footer: { Text("Nếu dock dài hơn màn hình, Dock Studio tự thu nhỏ biểu tượng cho vừa.") }
+            Section {
+                Picker(selection: $s.config.shuffle) { ForEach(ShuffleMode.allCases, id: \.self) { Text($0.title).tag($0) } } label: { Text("Tự đổi giao diện"); Text(s.config.shuffle.detail(s.config.theme)) }
+                if s.config.shuffle != .off { Picker("Đổi sau mỗi", selection: $s.config.shuffleEvery) { ForEach(Shuffle.times, id: \.self) { Text(Shuffle.title($0)).tag($0) } } }
+            }
             ForEach(ThemeGroup.allCases) { g in Section(g.rawValue) { ThemeGrid(ids: g.ids).padding(.vertical, 6) } }
         }
     }
@@ -189,6 +193,8 @@ struct GeneralTab: Seen {
 }
 
 struct WelcomeView: Seen {
+    static let tall = 790.0
+    var room = 2000.0       // chỗ trống theo chiều cao; màn hình thấp thì phần chọn giao diện cuộn được, nút bấm luôn thấy
     var done: () -> Void
     var seen: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -196,9 +202,9 @@ struct WelcomeView: Seen {
                 Text("Chào mừng tới Dock Studio").font(.system(size: 26, weight: .semibold))
                 Text("Ứng dụng trong Dock của bạn đã có sẵn ở đây. Chọn một giao diện để bắt đầu.").font(.system(size: 14)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            ThemeGrid(ids: Theme.featured)
+            if room < Self.tall { ScrollView { ThemeGrid(ids: Theme.featured).padding(3) }.frame(maxHeight: .infinity) } else { ThemeGrid(ids: Theme.featured) }
             ReplaceToggle().toggleStyle(.switch).padding(14).background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
             HStack { Text("Còn \(Theme.list.count - Theme.featured.count) giao diện nữa trong Cài đặt.").font(.system(size: 13)).foregroundStyle(.secondary); Spacer(); Button("Bắt đầu dùng", action: done).buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction) }
-        }.padding(26).frame(width: 540)
+        }.padding(26).frame(width: 540, height: room < Self.tall ? max(440, room) : nil)
     }
 }
