@@ -69,6 +69,10 @@ struct LookTab: Seen {
                 Toggle("Hiện thú nuôi trên dock", isOn: Binding(get: { !Pets.shared.hidden }, set: { Pets.shared.hidden = !$0 }))
                 Toggle("Hiện tên khi rê chuột", isOn: $s.config.showLabels)
             } footer: { Text("Nếu dock dài hơn màn hình, Dock Studio tự thu nhỏ biểu tượng cho vừa.") }
+            Section {
+                Picker(selection: $s.config.shuffle) { ForEach(ShuffleMode.allCases, id: \.self) { Text($0.title).tag($0) } } label: { Text("Tự đổi giao diện"); Text(s.config.shuffle.detail(s.config.theme)) }
+                if s.config.shuffle != .off { Picker("Đổi sau mỗi", selection: $s.config.shuffleEvery) { ForEach(Shuffle.times, id: \.self) { Text(Shuffle.title($0)).tag($0) } } }
+            }
             ForEach(ThemeGroup.allCases) { g in Section(g.rawValue) { ThemeGrid(ids: g.ids).padding(.vertical, 6) } }
         }
     }

@@ -2,6 +2,12 @@
 
 Bản mới nhất ở trên cùng. Tải tại [trang phát hành](https://github.com/kiichingo/dock-studio/releases).
 
+## 1.3 (02/01/2027)
+
+- Tự đổi giao diện theo giờ: trong cùng chủ đề, ngẫu nhiên cả 44 giao diện, hoặc lần lượt theo danh sách.
+- Chọn thời gian đổi từ 30 phút tới 1 ngày. Bật trong Cài đặt, mục Giao diện.
+- Đang dùng dock thì app đợi bạn xong rồi mới đổi.
+
 ## 1.2.4 (31/12/2026)
 
 - Sửa lỗi nền và cảnh lệch khỏi icon khi dock gần đầy màn hình, nhất là lúc chọn More Space.

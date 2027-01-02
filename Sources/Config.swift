@@ -59,6 +59,9 @@ struct Workspace: Codable, Identifiable, Equatable {
 
 struct Config: Codable {
     var theme = ThemeID.ben
+    var shuffle = ShuffleMode.off     // tự đổi giao diện
+    var shuffleEvery = 60             // phút
+    var shuffleSince = 0.0            // đếm từ lúc nào
     var iconSize = 46.0
     var magnifyOn = true
     var magnify = 1.55

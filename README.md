@@ -18,6 +18,7 @@ Thay dock mặc định của macOS bằng một dock có phong cảnh, tiện �
 ## Có gì trong app
 
 - **44 giao diện.** Mười trang sử Việt từ Lạc Long Quân, trống đồng, Âu Lạc, Bạch Đằng tới Chăm Pa và triều Nguyễn. Rồi Hà Nội, Sài Gòn, Điện Biên Phủ, Huế, Đà Lạt, Cầu Rồng, Tết, sơn mài, gạch bông, Cyberpunk, Đế chế, khủng long, không gian, và các bản kính tối giản.
+- **Tự đổi giao diện.** Cùng chủ đề, ngẫu nhiên hoặc theo thứ tự, sau mỗi 30 phút tới 1 ngày.
 - **11 tiện ích trên dock.** Bài đang phát từ Spotify, Apple Music, YouTube, SoundCloud và các trình phát khác, lịch kèm âm lịch, đồng hồ, thời tiết, tình trạng máy, hẹn giờ tập trung, bảng nhớ tạm, ghi âm, chụp và quay màn hình, hạn mức Claude và Codex, thú nuôi.
 - **Menu theo từng app.** Bấm chuột phải là có lệnh của chính app đó: cửa sổ mới, tab mới, mở gần đây và cả thanh menu.
 - **8 bạn thú.** Nuôi được ba con một lúc, sáu trò để chơi cùng.
