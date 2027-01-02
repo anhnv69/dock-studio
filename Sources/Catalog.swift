@@ -3,7 +3,7 @@ import SwiftUI
 enum ThemeID: String, Codable, CaseIterable, Identifiable {
     case kinh, kinhtrong, suong, muc, quang, phienda, khay, gachbong, sonmai, suongmai, daytoc, thanchi, dan
     case ben, sapa, beca, tau, caphe, caurong, phoco, donglua, giangsinh, saigonmua, tet
-    case hanoi, hanoinang, hanoitoi, hanoimua, saigon, dienbien, hue, dalat, cyberpunk, deche, thaonguyen, khunglong, khonggian
+    case hanoi, hanoinang, hanoitoi, hanoitet, hanoimua, saigon, dienbien, hue, dalat, cyberpunk, deche, thaonguyen, khunglong, khonggian
     case laclong, trongdong, giong, aulac, haibatrung, bachdang, thanglong, champa, quangtrung, trieunguyen
     var id: String { rawValue }
 }
@@ -14,7 +14,7 @@ enum ThemeGroup: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var ids: [ThemeID] {
         switch self {
-        case .diadiem: [.hanoi, .hanoinang, .hanoitoi, .hanoimua, .sapa, .dienbien, .hue, .caurong, .dalat, .saigon, .saigonmua]      // từ Bắc vào Nam
+        case .diadiem: [.hanoi, .hanoinang, .hanoitoi, .hanoitet, .hanoimua, .sapa, .dienbien, .hue, .caurong, .dalat, .saigon, .saigonmua]      // từ Bắc vào Nam
         case .lichsu: [.laclong, .trongdong, .giong, .aulac, .haibatrung, .bachdang, .thanglong, .champa, .quangtrung, .trieunguyen]      // theo dòng thời gian
         case .thiennhien: [.ben, .beca, .suongmai, .thaonguyen]
         case .doithuong: [.caphe, .tau]
@@ -144,6 +144,8 @@ struct Theme {
               tile: t(0x0F4C6E, 0.7, 0xFFFFFF, 0xCDE6F2, 0xFFFFFF, 0.18), radius: 18, tileRadius: 11, panel: h(0x1A5C80, 0.96), live: true),
         Theme(id: .hanoitoi, name: "Hà Nội tối", note: "Hồ Gươm lên đèn, trăng sao trên mặt nước", scene: true, ink: h(0xEAF3FF), accent: h(0xFFC24B), separator: .white.opacity(0.22),
               tile: t(0x080B14, 0.76, 0xF0F6FF, 0xA9B7CC), radius: 16, tileRadius: 9, panel: h(0x10141F, 0.95), live: true),
+        Theme(id: .hanoitet, name: "Hà Nội Tết", note: "Pháo hoa giao thừa, đèn lồng, áo dài và cành đào", scene: true, ink: h(0xFFF3E0), accent: h(0xFFC24B), separator: h(0xFFD98A, 0.3),
+              tile: t(0x1A080A, 0.78, 0xFFF3E0, 0xE6C2A8, 0xF2C14E, 0.55), radius: 16, tileRadius: 9, panel: h(0x220E10, 0.96), live: true),
         Theme(id: .hanoimua, name: "Hà Nội mưa", note: "Mưa đêm Hồ Gươm, Tháp Rùa sáng đèn", scene: true, ink: h(0xEAF3FF), accent: h(0xFFC24B), separator: .white.opacity(0.22),
               tile: t(0x080B14, 0.76, 0xF0F6FF, 0xA9B7CC), radius: 16, tileRadius: 9, panel: h(0x10141F, 0.95), live: true),
         Theme(id: .saigon, name: "Sài Gòn", note: "Landmark 81, Bến Thành, metro hoàng hôn", scene: true, ink: h(0xFFF4E6), accent: h(0xFFC46A), separator: .white.opacity(0.3),

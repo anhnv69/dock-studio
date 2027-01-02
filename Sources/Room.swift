@@ -20,7 +20,7 @@ final class Room {
     private let only = ProcessInfo.processInfo.environment["BEN_ROOM_PID"].flatMap { pid_t($0) }        // lúc thử chỉ đụng cửa sổ thử
 
     /// Cảnh nhô lên trên mép dock bao nhiêu điểm, đo từ hình xuất ở cỡ 46.
-    static let skyline: [ThemeID: Double] = [.ben: 40, .beca: 28, .caphe: 53, .caurong: 59, .cyberpunk: 62, .dalat: 60, .daytoc: 15, .deche: 57, .dienbien: 61, .donglua: 42, .giangsinh: 62, .hanoi: 63, .hanoimua: 63, .hanoitoi: 63, .hanoinang: 63, .hue: 62, .khonggian: 64, .khunglong: 66, .phoco: 42, .saigon: 64, .saigonmua: 59, .sapa: 42, .suongmai: 7, .tau: 50, .tet: 47, .thanchi: 6, .thaonguyen: 60, .laclong: 56, .trongdong: 60, .giong: 62, .aulac: 58, .haibatrung: 62, .bachdang: 58, .thanglong: 62, .champa: 62, .quangtrung: 62, .trieunguyen: 60]
+    static let skyline: [ThemeID: Double] = [.ben: 40, .beca: 28, .caphe: 53, .caurong: 59, .cyberpunk: 62, .dalat: 60, .daytoc: 15, .deche: 57, .dienbien: 61, .donglua: 42, .giangsinh: 62, .hanoi: 63, .hanoimua: 63, .hanoitoi: 63, .hanoitet: 63, .hanoinang: 63, .hue: 62, .khonggian: 64, .khunglong: 66, .phoco: 42, .saigon: 64, .saigonmua: 59, .sapa: 42, .suongmai: 7, .tau: 50, .tet: 47, .thanchi: 6, .thaonguyen: 60, .laclong: 56, .trongdong: 60, .giong: 62, .aulac: 58, .haibatrung: 62, .bachdang: 58, .thanglong: 62, .champa: 62, .quangtrung: 62, .trieunguyen: 60]
     /// Khoảng từ mép trên dock tới đáy cửa sổ.
     static func gap(_ mode: RoomMode, _ theme: Theme, _ k: Double, pets: Double) -> Double {
         // Nằm giữa: đáy cửa sổ khuất sau hàng cây, cảnh vẽ đè lên cửa sổ, thú đi phía trước. Ở cỡ biểu tượng 32 là 12 điểm trên mép dock.

@@ -23,6 +23,15 @@ extension Art {
     static let folkFrame = CGRect(x: -9, y: -28, width: 20, height: 30)
     static func folk(_ i: Ink, _ n: Int, _ step: Double) { switch n { case 0: person(i, 0xF7F3EE, 0xF7F3EE, hat: true, step: step, dress: true); case 1: person(i, 0xC2274E, 0xF7F3EE, step: step, dress: true); case 2: person(i, 0x3E6E9C, 0x2C2A33, step: step); default: person(i, 0x7A4E9C, 0x26222B, hat: true, step: step) } }
 
+    /// Người mặc áo dài cầm cành đào đi chơi Tết.
+    static func tetFolk(_ i: Ink, _ n: Int, _ step: Double) {
+        let cs: [UInt32] = [0xD8232A, 0xF2C14E, 0xF06A9A, 0xF7F3EE, 0x2F6FB0, 0x8E3A9C]
+        person(i, cs[n % 6], 0xF7F3EE, hat: n % 3 == 1, step: step, dress: true)
+        let hx = 2.7 - step, hy = -10.0
+        i.s("M\(hx) \(hy + 1.5) Q\(hx + 1.6) \(hy - 6) \(hx + 3.6) \(hy - 13)", 0x5A3424, 0.55); i.s("M\(hx + 1.5) \(hy - 5) L\(hx + 4.8) \(hy - 8.4)", 0x5A3424, 0.4); i.s("M\(hx + 2.4) \(hy - 9) L\(hx + 0.4) \(hy - 13)", 0x5A3424, 0.4)
+        for (j, q) in [(3.6, -13.0), (4.8, -8.4), (0.4, -13), (2.8, -10.6), (1.9, -6.6), (4.1, -11), (1.2, -10.4), (3.4, -7.2)].enumerated() { i.f(oval(hx + q.0, hy + q.1, 1.05, 1.05), j % 3 == 0 ? 0xFFD3DE : 0xF57FA6); i.f(oval(hx + q.0, hy + q.1, 0.35, 0.35), 0xF7C23C) }
+    }
+
     // MARK: Hoa đào
 
     static func bloom(_ i: Ink, _ x: Double, _ y: Double, _ z: Double, _ rot: Double, _ q: Int) {

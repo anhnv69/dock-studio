@@ -96,15 +96,19 @@ extension Pen {
     /// Hồ Gươm đêm mưa: cảnh như Hà Nội, cây và bờ tối lại, người đi che ô, đèn sáng.
     func hanoimua() { hanoiDem(rain: true) }
     func hanoitoi() { hanoiDem(rain: false) }
-    func hanoiDem(rain: Bool) {
+    func hanoitet() { hanoiDem(rain: false, tet: true) }
+    func hanoiDem(rain: Bool, tet: Bool = false) {
         if !rain {
             // Nền trời đêm phía sau cảnh, để đèn và sao vẫn rõ khi phía sau dock là cửa sổ sáng màu.
             let sky = Path(roundedRect: CGRect(x: shape.radius * 0.6, y: top - 63 * k, width: w - shape.radius * 1.2, height: 63 * k + 3), cornerRadius: 15 * k)
             g.fill(sky, with: .linearGradient(Gradient(stops: [.init(color: Color(hex: 0x070D24, 0), location: 0), .init(color: Color(hex: 0x070D24, 0.9), location: 0.2), .init(color: Color(hex: 0x14224A, 0.96), location: 1)]), startPoint: pt(0, top - 63 * k), endPoint: pt(0, top)))
             // Trăng và sao lấp lánh
             for i in 0..<Int(w / (58 * k)) { let x = (Double(i) + hash(i, 2)) * 58 * k, y = top - (34 + 22 * hash(i, 3)) * k, tw = 0.55 + 0.45 * sin(t * (0.25 + 0.3 * hash(i, 4)) + Double(i) * 2.1), r = (0.45 + 0.4 * hash(i, 5)) * k; g.fill(oval(x, y, r, r), with: c(0xEAF0FF, 0.8 * tw * edge(x))) }
-            let mx = w * (small ? 0.78 : 0.5), my = top - 46 * k
-            glow(mx, my, 30 * k, 0xDCE8FF, 0.4); g.fill(oval(mx, my, 6.5 * k, 6.5 * k), with: c(0xF6F2DC)); g.fill(oval(mx + 2 * k, my - 1.6 * k, 1.4 * k, 1.4 * k), with: c(0xD8D2B8, 0.6)); g.fill(oval(mx - 2.2 * k, my + 1.8 * k, 1.8 * k, 1.8 * k), with: c(0xD8D2B8, 0.5))
+            if tet { for n in 0..<(small ? 1 : 11) { phaoHoa(small ? w * 0.5 : (0.09 + 0.082 * Double(n)) * w, n) } }      // đêm giao thừa không trăng
+            else {
+                let mx = w * (small ? 0.78 : 0.5), my = top - 46 * k
+                glow(mx, my, 30 * k, 0xDCE8FF, 0.4); g.fill(oval(mx, my, 6.5 * k, 6.5 * k), with: c(0xF6F2DC)); g.fill(oval(mx + 2 * k, my - 1.6 * k, 1.4 * k, 1.4 * k), with: c(0xD8D2B8, 0.6)); g.fill(oval(mx - 2.2 * k, my + 1.8 * k, 1.8 * k, 1.8 * k), with: c(0xD8D2B8, 0.5))
+            }
         }
         let far: [UInt32] = [0x2A3A52, 0x33485E, 0x3E566A], near: [UInt32] = [0x16283A, 0x1F3646, 0x2C4A54], n = small ? 1 : max(4, Int(w / (200 * k)))
         strip(n) { i, x, z in put("groveM\(i % 2)", Art.grove, hold(x, 124 * z), top, z * 1.02, flip: i % 2 == 1, alpha: 0.8) { Art.trees($0, 3 + i % 2, far, 34) } }; haze(6, 4, 22, 0x9FB8E0, 0.3)
@@ -124,12 +128,39 @@ extension Pen {
             for (n, x) in [0.69, 0.80, 0.86].enumerated() { put("lamp", Art.lampFrame, x * w, top - 1.6 * k, 0.7, flip: n == 1, Art.lamp); glow(x * w, top - 26 * k, 16 * k, 0xFFE2A0, 0.35) }
             let v = pace(0.67, 0.97, 95, 0.3), f = gait(0.2, 1); put("fb\(f.0)", Art.flowerFrame, v.x, top - 1.4 * k, 0.86, flip: v.flip, alpha: v.a) { Art.flowerBike($0, 1.4 * f.1) }
             if rain { for (n, q) in [(150.0, 0.2), (190, 1.3), (130, 0.75)].enumerated() { let s = pace(0.68, 0.98, q.0, q.1), f = gait(Double(n) * 0.3, 0.9); put("um\(n)-\(f.0)", Art.umbrellaFrame, s.x, top - 1.4 * k, 0.86, flip: s.flip, alpha: s.a) { Art.umbrella($0, [0xE5484D, 0x3FA7D6, 0xF2C94C][n], [0xF7F3EE, 0x7E5BB8, 0x2F8F83][n], 1.5 * f.1) } } }
+            else if tet {
+                for n in 0..<7 { let s = pace(0.67, 0.985, 84 + 17 * Double(n), 0.3 + 0.29 * Double(n)), f = gait(Double(n) * 0.3, 1); put("tetfolk\(n % 6)-\(f.0)", Art.folkFrame, s.x, top - 1.4 * k, 0.84, flip: s.flip, alpha: s.a) { Art.tetFolk($0, n % 6, 1.4 * f.1) } }
+                for n in 0..<2 { let s = pace(0.025, 0.165, 70 + 22 * Double(n), 0.8 + 0.5 * Double(n)), f = gait(Double(n) * 0.4, 1); put("tetfolk\(n + 2)-\(f.0)", Art.folkFrame, s.x, top - 1.4 * k, 0.84, flip: s.flip, alpha: s.a) { Art.tetFolk($0, n + 2, 1.4 * f.1) } } }
             else { for n in 0..<3 { let s = pace(0.68, 0.98, 110 + 24 * Double(n), 0.5 + 0.43 * Double(n)), f = gait(Double(n) * 0.3, 1); put("folk\(n % 4)-\(f.0)", Art.folkFrame, s.x, top - 1.4 * k, 0.84, flip: s.flip, alpha: s.a) { Art.folk($0, n % 4, 1.4 * f.1) } } }
             let y = pace(0.67, 0.98, 60, 1.2); put("cyclo", Art.cycloFrame, y.x + (y.flip ? 20 : -20) * k, top - 1.2 * k, 0.8, flip: y.flip, alpha: y.a, Art.cyclo)
         }
         glow(w * (small ? 0.5 : 0.582), top - 16 * k, 30 * k, 0xFFD27A, 0.32)
         put("tower", Art.turtleFrame, w * (small ? 0.5 : 0.582), top, small ? 0.9 : 1.12, Art.turtleTower)
         if rain { rainfall() } else { denDay() }
+        if tet { denLong(); petals(70, [0xFFD3DE, 0xF57FA6, 0xFFE6EC], 0.4, "M0 6 C-5 3.4 -6.2 -2 -3 -4.4 C-1.8 -5.2 -0.8 -4.8 0 -3.8 C0.8 -4.8 1.8 -5.2 3 -4.4 C6.2 -2 5 3.4 0 6 Z") }
+    }
+    /// Một quả pháo hoa: vệt bay lên rồi nổ thành tia, rơi dần và tàn. Mỗi lượt đổi màu, vị trí và cỡ.
+    func phaoHoa(_ x: Double, _ seed: Int) {
+        let per = 3.4 + 1.8 * hash(seed, 1), ph = t / per + hash(seed, 2), u = frac(ph), n = Int(ph)
+        let cols: [UInt32] = [0xFFD27A, 0xFF5A5A, 0xFF8AC4, 0x8FF0B0, 0x8FD0FF, 0xFFF4DC, 0xFFA04A]
+        let col = cols[Int(hash(seed, n) * 7) % 7], col2 = cols[Int(hash(seed + 9, n) * 7) % 7]
+        let cx = x + (hash(seed, n + 3) - 0.5) * 26 * k, cy = top - (38 + 4 * hash(seed, n + 5)) * k, R = (13 + 8 * hash(seed, n + 7)) * k
+        guard edge(cx) > 0.5 else { return }
+        if u < 0.22 { let v = u / 0.22, y0 = top - 8 * k, y = y0 + (cy - y0) * (1 - (1 - v) * (1 - v))
+            g.stroke(Path { $0.move(to: pt(cx, y + 6 * k)); $0.addLine(to: pt(cx, y)) }, with: .linearGradient(Gradient(colors: [Color(hex: 0xFFE9B0, 0), Color(hex: 0xFFE9B0, 0.9)]), startPoint: pt(cx, y + 6 * k), endPoint: pt(cx, y)), lineWidth: 0.8 * k); return }
+        let v = (u - 0.22) / 0.78, e = 1 - pow(1 - v, 3), fade = v < 0.5 ? 1 : max(0, 1 - (v - 0.5) / 0.5), drop = 5 * k * v * v
+        if v < 0.25 { glow(cx, cy, R * 1.7, col, 0.55 * (1 - v / 0.25)) }
+        for j in 0..<18 { let a = Double(j) / 18 * 2 * .pi + hash(seed, n) * 3, rr = R * e * (j % 2 == 0 ? 1 : 0.6), px = cx + cos(a) * rr, py = cy + sin(a) * rr + drop, c1 = j % 2 == 0 ? col : col2
+            g.stroke(Path { $0.move(to: pt(cx + cos(a) * rr * 0.68, cy + sin(a) * rr * 0.68 + drop * 0.8)); $0.addLine(to: pt(px, py)) }, with: c(c1, 0.55 * fade), style: StrokeStyle(lineWidth: 0.9 * k, lineCap: .round))
+            g.fill(oval(px, py, 1.2 * k, 1.2 * k), with: c(c1, fade)); if j % 2 == 0 { glow(px, py, 4.2 * k, c1, 0.55 * fade) } }
+        if v > 0.45 { for j in 0..<10 { let a = hash(seed * 31 + j, n) * 2 * .pi, rr = R * (0.25 + 0.75 * hash(j, n + seed)); g.fill(oval(cx + cos(a) * rr, cy + sin(a) * rr + drop * 1.2, 0.5 * k, 0.5 * k), with: c(0xFFF4DC, fade * abs(sin(t * 9 + Double(j))))) } }
+    }
+    /// Đèn lồng đỏ treo dọc hai bờ, đung đưa nhẹ.
+    func denLong() {
+        guard !small else { return }
+        for (a, b) in [(0.03, 0.16), (0.68, 0.975)] { let n = max(2, Int((b - a) * w / (34 * k))), y = top - 21 * k
+            g.stroke(Path { $0.move(to: pt(a * w, y)); $0.addLine(to: pt(b * w, y)) }, with: c(0xE8C27A, 0.55), lineWidth: 0.5)
+            for i in 0...n { let x = (a + (b - a) * Double(i) / Double(n)) * w; glow(x, y + 5 * k, 9 * k, 0xFF6A3A, 0.38 + 0.08 * sin(t * 0.9 + Double(i))); put("denlong", Art.lanternFrame, x, y + 1.6 * k, 0.62, rot: 0.06 * sin(t * 1.1 + Double(i) * 1.3)) { Art.lantern($0, 0xD8232A) } } }
     }
     // Đèn Hà Nội tối: ít điểm, hai tông vàng ấm và trắng lạnh xen kẽ, sáng tối chậm, không nhấp nháy.
     /// Quầng đèn hắt lên sau từng công trình.

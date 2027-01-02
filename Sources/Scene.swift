@@ -172,7 +172,7 @@ struct Backdrop: Seen {
                 // Mặt hồ ngày nắng: xanh trong, nắng lấp lánh.
                 g.fill(all, with: v([0x6FC3DE, 0x3B94BE, 0x1C6490], s))
                 for _ in 0..<500 { g.fill(box(r.next() * s.width, r.next() * H, 4 + r.next() * 16, 1), with: .color(.white.opacity(0.1 + 0.22 * r.next()))) }
-            case .hanoimua, .hanoitoi:
+            case .hanoimua, .hanoitoi, .hanoitet:
                 // Mặt hồ đêm: ánh đèn vàng và cầu đỏ loang trên nước.
                 g.fill(all, with: v([0x1B2A38, 0x0C141E], s)); let cs: [UInt32] = [0xFFD27A, 0xE5484D, 0xFFB45A, 0x8FB6E8, 0xF2C94C, 0xFF7A59]
                 g.drawLayer { g in g.addFilter(.blur(radius: 4 * k)); for i in 0..<70 { let x = r.next() * s.width, b = (5 + r.next() * 20) * k, c = Color(hex: cs[i % 6]); g.fill(box(x, 0, b, H), with: .linearGradient(Gradient(colors: [c.opacity(0.4), c.opacity(0.1), .clear]), startPoint: .zero, endPoint: CGPoint(x: 0, y: H * (0.55 + r.next() * 0.4)))) } }
@@ -259,7 +259,7 @@ struct Pen {
         case .suongmai: suongmai(); case .daytoc: daytoc(); case .thanchi: thanchi(); case .dan: dan()
         case .sapa: sapa(); case .beca: beca(); case .tau: tau(); case .caphe: caphe(); case .caurong: caurong()
         case .phoco: phoco(); case .donglua: donglua(); case .giangsinh: giangsinh(); case .saigonmua: mua(); case .tet: tet()
-        case .hanoi: hanoi(); case .hanoimua: hanoimua(); case .hanoitoi: hanoitoi(); case .hanoinang: hanoinang(); case .saigon: saigon(); case .dienbien: dienbien(); case .hue: hue(); case .dalat: dalat()
+        case .hanoi: hanoi(); case .hanoimua: hanoimua(); case .hanoitoi: hanoitoi(); case .hanoitet: hanoitet(); case .hanoinang: hanoinang(); case .saigon: saigon(); case .dienbien: dienbien(); case .hue: hue(); case .dalat: dalat()
         case .cyberpunk: cyberpunk(); case .deche: deche(); case .thaonguyen: thaonguyen(); case .khunglong: khunglong(); case .khonggian: khonggian()
         case .laclong: laclong(); case .trongdong: trongdong(); case .giong: giong(); case .aulac: aulac(); case .haibatrung: haibatrung()
         case .bachdang: bachdang(); case .thanglong: thanglong(); case .champa: champa(); case .quangtrung: quangtrung(); case .trieunguyen: trieunguyen()
